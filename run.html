@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}</style><script>/* 화면 확대 막기: 두 손가락 벌리기 · 두 번 톡톡 */(function(){var s=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,s,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}  .shbx { margin: 10px 0 0; border: 1px solid var(--line, #e3e6ec); border-radius: 14px; background: var(--card, #fff); } .shbx summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 800; font-size: 16px; cursor: pointer; } .shbx summary::-webkit-details-marker { display: none; }
+  .shbx summary small { color: #1a56db; font-weight: 900; font-size: 15px; } .shbx summary i { margin-left: auto; font-style: normal; font-size: 13px; color: var(--muted, #888); font-weight: 700; } .shbx[open] summary i { display: none; }
+  .shbx ol { list-style: none; margin: 0; padding: 0 14px 10px; } .shbx li { display: grid; grid-template-columns: 50px 1fr auto; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line, #e3e6ec); font-size: 15px; align-items: center; } .shbx li em { font-style: normal; font-weight: 800; color: var(--muted, #666); } .shbx li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shbx li b { color: #1a56db; }
+  .shbx-in { margin: 0 0 6px; background: #f3f7ff; border-color: #c9d8fb; } .shbx-in summary::after { content: "펼치기"; margin-left: auto; font-size: 13px; color: var(--muted, #888); font-weight: 700; } .shbx-in[open] summary::after { content: "접기"; }
+</style><script>/* 화면 확대 막기: 두 손가락 벌리기 · 두 번 톡톡 */(function(){var s=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,s,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
 <title>운행기록</title>
 <style>
   :root {
@@ -1880,6 +1884,12 @@ function panelMode(m) { $("sheet").querySelector(".panel").classList.toggle("don
 // 날짜를 누르면: 기록이 있으면 '상세 보기', 없으면 바로 '쓰기'
 // 주말·공휴일인데 공장이 가동한 날 (출근 지정 차량이 있음) + 나는 지정 안 됨 → 0회 (불이익 없음)
 const wkRest = d => isOff(d) && (WEEKEND_WORK[d] || []).length > 0 && !(WEEKEND_WORK[d] || []).includes(ME) && !DB[d] && d <= TODAY;
+// 관리팀 출하기록 (관리자가 올린 그날 전체 출하기록) 중 내 차량 줄: 시간 · 현장 · 회 (그날 기록이 올라온 날만)
+function shipBoxHtml(c, d) { let L = (D.ship || {})[d] || null; if (typeof L === "string") { try { L = JSON.parse(L); } catch (e) { L = null; } }
+  if (!L || !Array.isArray(L.rows)) return "";
+  const R = L.rows.filter(x => String(x[0]) === String(c)).sort((a, b) => String(a[4]).localeCompare(String(b[4]))); if (!R.length) return "";
+  const hm = t => { t = String(t || "").replace(/\D/g, "").padStart(4, "0"); return t.slice(0, 2) + ":" + t.slice(2, 4); }, n = R.reduce((a, x) => a + (+x[5] || 0), 0);
+  return '<details class="shbx"><summary>관리팀 출하기록 <small>' + n + '회</small><i>눌러서 보기</i></summary><ol>' + R.map(x => '<li><em>' + hm(x[4]) + '</em><span>' + esc(x[3]) + '</span><b>' + (+x[5] || 0) + '회</b></li>').join("") + '</ol></details>'; }
 function openDay(d) {
   if (wkRest(d)) return view(d);
   const lk = lvKind(LEAVE[d]);
@@ -1913,7 +1923,8 @@ const canEdit = d => d === TODAY && !RUN_IN_LOCK;
 function openPast(d) {
   $("lp-body").innerHTML = '<div class="cf-date">' + md(d) + '</div><div class="lp-big lv-none">기록 없음</div>' +
     '<p class="lp-txt">지난 날짜의 운행일지는<br>기사님이 직접 쓰거나 고칠 수 없습니다.</p>' +
-    '<p class="lp-note">빠진 기록이 있으면 관리자에게 요청해 주세요.</p>';
+    '<p class="lp-note">빠진 기록이 있으면 관리자에게 요청해 주세요.</p>' +
+    (() => { const h = shipBoxHtml(ME, d); return h ? '<p class="lp-note" style="color:#b42318;font-weight:800;margin-top:10px">관리팀 출하기록에는 이날 출하가 있습니다. 관리자에게 말씀해 주세요.</p>' + h.replace('<details class="shbx">', '<details class="shbx shbx-in" open style="text-align:left">').replace('<i>눌러서 보기</i>', '') : ""; })();   // 일보는 안 썼는데 출하기록이 있으면 보여 줌
   $("leave-pop").classList.add("show");
 }
 // 오늘 일지 쓰기: 주말·공휴일이면 한 번 더 확인
@@ -2078,7 +2089,7 @@ function view(d) {
     '<div class="dv2-grid">' + cnt.join("") + '</div>' +
     (() => { const y = +r.yard || 0, g = +r.ga || 0, t = realN + y * 0.5 + g, P = ["실 회전 " + fmt(realN)]; if (y) P.push("영내작업 " + y + "×0.5"); if (g) P.push("가탕 " + fmt(g));
       return '<div class="dv2-avgin"><div><small>평균에 반영되는 수치</small><span>' + P.join(" + ") + '</span></div><b>' + fmt(t) + '<em>회</em></b></div>'; })() +
-    sitesHTML + editNote(d) +
+    sitesHTML + shipBoxHtml(ME, d) + editNote(d) +
     '<button type="button" class="dv2-total" id="dv2-total"><span>이날 운반비 <small>부가세 포함' + (fuelEst(d.slice(0, 7)) ? ' · 유류 예상' : '') + '</small></span><b>' + won(daySup * (1 + VAT)) + '</b><i>눌러서 상세 계산 보기 ›</i></button>' +
     ilboBtn(d) + (canEdit(d) ? '' : '<div class="past-note">지난 날짜는 볼 수만 있습니다. 고칠 내용이 있으면 관리자에게 요청해 주세요.</div>');
   // 상세 계산은 별도 팝업으로
@@ -2798,7 +2809,7 @@ function drawForm() {
     '</div>' +
     '<div class="step"><button data-m="' + s.k + '" aria-label="빼기">−</button><output data-o="' + s.k + '">' + fmt(F[s.k] || 0) + '</output><button data-p="' + s.k + '" aria-label="더하기">+</button></div></div>';
   const nm = n => '<div class="f"><div class="lab"><b>' + n.b + '</b><small>' + n.s + '</small></div><div class="num"><input type="text" class="kp" inputmode="' + (n.k === "fuel" ? "decimal" : "numeric") + '" pattern="[0-9.]*" autocomplete="off" enterkeyhint="next" data-n="' + n.k + '" value="' + esc(F[n.k]) + '" placeholder="0"><span>' + n.u + '</span></div></div>';
-  $("form").innerHTML =
+  $("form").innerHTML = shipBoxHtml(ME, cur).replace('<details class="shbx">', '<details class="shbx shbx-in" open>').replace('<i>눌러서 보기</i>', '') +   // 관리팀 출하기록이 올라왔으면 입력 창 맨 위에 펼쳐서 (보면서 입력)
     '<div class="sec">운행</div>' + st(STEPS[0]) + NUMS.slice(0, 3).map(nm).join("") +
     '<div class="sec">추가 회전 (급여 환산)</div>' + STEPS.slice(1).filter(s => !s.weekend || off || F[s.k]).map(st).join("") +
     (+F.ga ? '<div class="sec" style="color:var(--red)">가탕 (가회전)</div>' +
