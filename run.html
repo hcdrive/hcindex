@@ -7,6 +7,8 @@
   .shbx summary small { color: #1a56db; font-weight: 900; font-size: 15px; } .shbx summary i { margin-left: auto; font-style: normal; font-size: 13px; color: var(--muted, #888); font-weight: 700; } .shbx[open] summary i { display: none; }
   .shbx ol { list-style: none; margin: 0; padding: 0 14px 10px; } .shbx li { display: grid; grid-template-columns: 50px 1fr auto; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line, #e3e6ec); font-size: 15px; align-items: center; } .shbx li em { font-style: normal; font-weight: 800; color: var(--muted, #666); } .shbx li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shbx li b { color: #1a56db; }
   .shbx-in { margin: 0 0 6px; background: #f3f7ff; border-color: #c9d8fb; } .shbx-in summary::after { content: "펼치기"; margin-left: auto; font-size: 13px; color: var(--muted, #888); font-weight: 700; } .shbx-in[open] summary::after { content: "접기"; }
+  @keyframes shbxIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .shbx summary { transition: background .15s; } .shbx summary:active { background: rgba(26,86,219,.06); }
 </style><script>/* 화면 확대 막기: 두 손가락 벌리기 · 두 번 톡톡 */(function(){var s=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,s,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
 <title>운행기록</title>
 <style>
@@ -1890,6 +1892,14 @@ function shipBoxHtml(c, d) { let L = (D.ship || {})[d] || null; if (typeof L ===
   const R = L.rows.filter(x => String(x[0]) === String(c)).sort((a, b) => String(a[4]).localeCompare(String(b[4]))); if (!R.length) return "";
   const hm = t => { t = String(t || "").replace(/\D/g, "").padStart(4, "0"); return t.slice(0, 2) + ":" + t.slice(2, 4); }, n = R.reduce((a, x) => a + (+x[5] || 0), 0);
   return '<details class="shbx"><summary>관리팀 출하기록 <small>' + n + '회</small><i>눌러서 보기</i></summary><ol>' + R.map(x => '<li><em>' + hm(x[4]) + '</em><span>' + esc(x[3]) + '</span><b>' + (+x[5] || 0) + '회</b></li>').join("") + '</ol></details>'; }
+// 관리팀 출하기록 펼치기·접기: 촤라락 (높이가 늘었다 줄고, 줄이 위에서부터 차례로 나타남)
+document.addEventListener("click", e => { const sm = e.target.closest(".shbx > summary"); if (!sm) return; const dt = sm.parentElement, ol = dt.querySelector("ol"); if (!ol) return;
+  e.preventDefault(); if (dt._anim) return; const H = ol.scrollHeight, T = 320;
+  if (dt.open) { dt._anim = 1; ol.style.overflow = "hidden"; ol.style.height = H + "px"; ol.getBoundingClientRect(); ol.style.transition = "height " + T + "ms cubic-bezier(.4,0,.2,1), opacity " + T + "ms"; ol.style.height = "0px"; ol.style.opacity = "0";
+    setTimeout(() => { dt.open = false; ol.style.cssText = ""; dt._anim = 0; }, T); }
+  else { dt._anim = 1; dt.open = true; const H2 = ol.scrollHeight; ol.style.overflow = "hidden"; ol.style.height = "0px"; ol.getBoundingClientRect(); ol.style.transition = "height " + T + "ms cubic-bezier(.2,.8,.2,1)"; ol.style.height = H2 + "px";
+    [...ol.children].forEach((li, i) => { li.style.animation = "none"; li.getBoundingClientRect(); li.style.animation = "shbxIn .32s " + (60 + i * 55) + "ms cubic-bezier(.2,.8,.2,1) both"; });
+    setTimeout(() => { ol.style.cssText = ""; dt._anim = 0; }, T + 20); } });
 function openDay(d) {
   if (wkRest(d)) return view(d);
   const lk = lvKind(LEAVE[d]);
