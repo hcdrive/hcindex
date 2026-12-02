@@ -264,6 +264,7 @@ main .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 @media (min-width: 1100px) { main .grid2:first-of-type { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <script src="hc-config.js"></script><script src="hc-live.js"></script>
+<style>button.mopen.pri-copy { margin-top: 8px; background: #fff4e6; color: #b45309; border-color: #f5c27a; font-weight: 900; }</style>
 </head><body>
 <div class="boot" id="boot"><div class="boot-in"><span class="boot-sp"></span>불러오는 중…</div></div>
 <header class="top"><div class="in">
@@ -279,6 +280,7 @@ main .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
     <section class="card c-avg"><h2>평균 · 선배차 <small id="avg-sub"></small></h2>
       <div class="day-h" id="pri-h"></div>
       <div class="pri-box" id="pri"></div>
+      <button type="button" class="mopen pri-copy" id="pri-copy" hidden>선배차 복사</button>
       <div class="pri-ex" id="pri-ex" hidden></div>
       <button type="button" class="mopen" data-pop="avg-pop">평균 그래프 보기</button>
       <div class="mpop" id="avg-pop"><div class="mpop-in">
@@ -534,6 +536,7 @@ function draw() {
   // 평균
   const dayH = (k, d) => { const t = d === TODAY, f = d > TODAY; return '<span class="db' + (t ? '' : f ? ' fut' : ' past') + '">' + (t ? "오늘" : f ? "예정" : "지난 날") + '</span><span class="dt">' + mdL(d) + '</span><span class="dk">' + k + '</span>'; };
   $("pri-h").innerHTML = dayH("선배차", D);
+  PRI_COPY = !HP && !noPriDay && pri.length ? pri.slice() : []; $("pri-copy").hidden = !PRI_COPY.length;   // [선배차 복사]: 보고 있는 날짜의 선배차
   { const HA = holdOf(fut ? TODAY : D); $("avg-sub").textContent = HA ? "평균 보류 · " + md(HA.d) + " 미입력 " + HA.n + "대" : fut ? md(TODAY) + "까지 기준 · " + md(D) + " 선배차" : "그날 평균 " + fmt(S.avg) + "회"; }
   $("pri").innerHTML = HP ? '<div class="nopri"><b>선배차 보류 · ' + md(HP.d) + ' 미입력 ' + HP.n + '대</b><span>' + md(HP.d) + ' 운행기록을 아직 넣지 않은 차량이 있어 평균과 선배차를 정하지 않았습니다. 관리자가 입력하면 바로 확정됩니다.</span><small>그때까지는 평소 순번대로 배차합니다.</small></div>' : noPriDay ? '<div class="nopri"><b>선배차 없음 · ' + (HOLI[tgt] ? '공휴일' : W[wd(tgt)] + '요일') + ' 근무</b><span>' + md(tgt) + '은 ' + (HOLI[tgt] ? '공휴일' : W[wd(tgt)] + '요일') + ' 출근이라 선배차를 운영하지 않습니다. 관리자가 고른 차량만 운행합니다.</span><small>다음 평일 근무일부터 다시 선배차가 있습니다.</small></div>' : pri.length ? pri.map((c, k) => '<div><small>' + (k + 1) + '번째</small><b>' + c + '</b><small>' + fmt(accP[c]) + '</small></div>').join("") + '<p class="pri-note">' + (pbD >= DAYS[0] ? md(pbD) + '까지 누적 기준' : '기록 시작일') + ' · 누적 −3 이하 중 낮은 순 5대' + (priSkip.length ? '<br><b>빠짐:</b> ' + priSkip.map(c => c + '호(' + (EXD[c] ? '관리자 제외' + (EXD[c] !== 1 ? ' · ' + esc(EXD[c]) : '') : ((lab(R[c]) || ["휴무"])[0])) + ')').join(", ") + ' → 다음 순번이 선배차' : '') + '</p>' : (() => { const lo = CARS.slice().sort((a, b) => accP[a] - accP[b])[0];
     return '<div class="nopri"><b>선배차 없음</b><span>평균 차이가 −3 이하인 차량이 없습니다. 모든 차량 평균이 비슷해서 이날은 평소 순번대로 배차합니다.</span><small>가장 낮은 차량 <em>' + lo + '호 ' + fmt(accP[lo]) + '</em> · 기준 −3</small></div>'; })();
@@ -649,6 +652,12 @@ document.addEventListener("click", e => { const li = e.target.closest("[data-stk
   const r = e.target.closest("[data-rng]"); if (r) { STK_R = +r.dataset.rng; document.querySelectorAll("[data-rng]").forEach(x => x.classList.toggle("on", x === r)); stkDraw(); return; }
   if (e.target.id === "stk" || e.target.closest("[data-close='stk']")) hideSheet("stk"); });
 $("d-in").min = REC_START; snapshots(); draw();
+// ===== 선배차 복사: "선배차 201 202 203 204 205 입니다." 를 클립보드로 =====
+var PRI_COPY;   // var · 초기값 없음: 그리기(draw)가 이 줄보다 먼저 돌아 값을 넣어도 지워지지 않게
+function copyText(t) { let ok = false; try { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); ok = document.execCommand("copy"); a.remove(); } catch (e) {}
+  if (!ok && navigator.clipboard) return navigator.clipboard.writeText(t).then(() => true, () => false); return Promise.resolve(ok); }
+document.addEventListener("click", e => { if (!e.target.closest("#pri-copy") || !(PRI_COPY || []).length) return; const t = "선배차 " + PRI_COPY.join(" ") + " 입니다.";
+  copyText(t).then(ok => toast(ok ? "복사했습니다: " + t : "복사하지 못했습니다. 다시 눌러 주세요.", !ok)); });
 // ===== 선배차 제외 (관리자가 날짜마다 고름 · 서버 priEx: 날짜 → { 호수: 사유|1 }) =====
 var PX_OPEN = false, PX_BUSY = false;
 function drawPriEx(d, noPri, cand, acc) { const el = $("pri-ex"); el.hidden = false; const EX = PRI_EX[d] || {}, ex = Object.keys(EX).sort();
