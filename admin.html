@@ -619,6 +619,7 @@
     <div class="grp">교차 검증</div>
     <button data-x="fux">주유량 (관리팀 엑셀)</button>
     <button data-x="tux">터널 (관리팀 엑셀)</button>
+    <button data-x="odd">출하기록 이상 차량</button>
     <div class="grp">인쇄</div>
     <button data-side="v-print">출하실 일보 인쇄</button>
     <button data-side="v-tprint">출하예정 집계표 인쇄</button>
@@ -4041,6 +4042,7 @@ const AM_IC = {
   "v-pw": '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
   "v-sheet": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/>',
   "x:fux": '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h14M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M8 13l2 2 3-4"/>',
+  "x:odd": '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 7.5v4M11 14.5v.01"/>',
   "x:tux": '<path d="M3 20V12a9 9 0 0 1 18 0v8"/><path d="M7 20v-7a5 5 0 0 1 10 0v7"/><path d="M10 17l1.5 1.5L15 15"/>',
   "o:today": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M9 3v4M15 3v4M8 13h3v3H8z"/>',
   "o:duty": '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 9l2 2 4-4"/>',
@@ -4076,14 +4078,14 @@ const AM_IC = {
 };
 const AM_GROUPS = [
   ["운행기록", [["o:today", "입력 현황"], ["v-sheet", "운행 기록표"], ["v-avg", "평균 합 검사"], ["v-pri", "선배차·평균"], ["o:ga", "가탕 및 정비"], ["o:duty", "집대기·퇴근"], ["o:jo", "조출"], ["o:tn", "터널"], ["o:wk", "공휴일 출근"], ["o:spc", "특이사항 현장"], ["v-yong", "용차 출하"], ["o:ilbo", "일보·엑셀"], ["o:staff", "입퇴사 관리"], ["o:set", "단가 설정"], ["o:noti", "알림 설정"]]],
-  ["교차 검증", [["x:fux", "주유량 (관리팀 엑셀)"], ["x:tux", "터널 (관리팀 엑셀)"]]],
+  ["교차 검증", [["x:fux", "주유량 (관리팀 엑셀)"], ["x:tux", "터널 (관리팀 엑셀)"], ["x:odd", "출하기록 이상 차량"]]],
   ["인쇄 · 이미지", [["v-print", "출하실 일보 인쇄"], ["v-tprint", "출하예정 집계표 인쇄"], ["v-vacp", "휴가 사용 현황표"], ["v-ilbo", "운행일보 (엑셀 양식)"]]],
   ["휴가", [["v-month", "휴가·결근 달력"], ["v-day", "날짜별"], ["v-add", "휴가 입력"], ["v-cars", "차량 휴가관리"], ["v-list", "전체 신청 목록"], ["v-lim", "연차 제한"], ["v-hol", "공휴일·휴무일"], ["v-bulk", "새해 일괄 수정"], ["v-set", "휴가 규칙"]]],
   ["현장", [["v-today", "금일 물량"], ["v-sites", "현장 운행거리"], ["v-reps", "영업사원 연락처"]]],
   ["알림 · 기록 · 관리", [["v-open", "기사 탭 잠금"], ["v-noti", "알림 · 내 휴대폰 알림"], ["v-logs", "기록"], ["v-backup", "백업"], ["v-apw", "관리자 비밀번호"], ["v-pw", "계정 및 권한"], ["v-dev", "로그인 기기"], ["v-audit", "관리자 작업 기록"]]],
 ];
 const AM_NAME = Object.fromEntries(AM_GROUPS.flatMap(g => g[1]).concat([["v-more", "전체 메뉴"]]));
-const AM_SHORT = { "v-vacp": "휴가 현황표", "x:fux": "주유 검증", "x:tux": "터널 검증", "v-avg": "평균 합", "v-ilbo": "운행일보", "v-tprint": "집계표 인쇄", "v-print": "일보 인쇄", "o:ga": "가탕·정비", "v-pri": "선배차", "v-yong": "용차", "v-pw": "계정·권한", "v-sheet": "기록표", "v-open": "탭 잠금", "v-dev": "로그인 기기", "v-audit": "작업 기록", "o:today": "입력 현황", "o:duty": "집대기·퇴근", "o:wk": "공휴일", "o:ilbo": "일보", "o:set": "단가설정", "o:staff": "입퇴사", "o:spc": "특이사항", "o:noti": "알림설정", "v-month": "휴가·결근 달력", "v-day": "날짜별", "v-add": "휴가 입력", "v-cars": "차량 휴가", "v-list": "신청 목록", "v-lim": "연차 막기", "v-hol": "휴무일", "v-set": "휴가 규칙", "v-bulk": "일괄 수정", "v-today": "금일 물량", "v-sites": "운행거리", "v-reps": "연락처", "v-noti": "알림", "v-backup": "백업", "v-apw": "비밀번호" };
+const AM_SHORT = { "v-vacp": "휴가 현황표", "x:fux": "주유 검증", "x:tux": "터널 검증", "x:odd": "이상 차량", "v-avg": "평균 합", "v-ilbo": "운행일보", "v-tprint": "집계표 인쇄", "v-print": "일보 인쇄", "o:ga": "가탕·정비", "v-pri": "선배차", "v-yong": "용차", "v-pw": "계정·권한", "v-sheet": "기록표", "v-open": "탭 잠금", "v-dev": "로그인 기기", "v-audit": "작업 기록", "o:today": "입력 현황", "o:duty": "집대기·퇴근", "o:wk": "공휴일", "o:ilbo": "일보", "o:set": "단가설정", "o:staff": "입퇴사", "o:spc": "특이사항", "o:noti": "알림설정", "v-month": "휴가·결근 달력", "v-day": "날짜별", "v-add": "휴가 입력", "v-cars": "차량 휴가", "v-list": "신청 목록", "v-lim": "연차 막기", "v-hol": "휴무일", "v-set": "휴가 규칙", "v-bulk": "일괄 수정", "v-today": "금일 물량", "v-sites": "운행거리", "v-reps": "연락처", "v-noti": "알림", "v-backup": "백업", "v-apw": "비밀번호" };
 const AM_DEF = ["o:today", "v-month", "v-add", "o:ga"];
 let TABS = AM_DEF.slice();
 try { const t = JSON.parse(localStorage.getItem("admTabsAll") || "null"); if (Array.isArray(t) && t.every(k => AM_NAME[k])) TABS = t.slice(0, 4); } catch (e) {}
@@ -4104,7 +4106,7 @@ function opsFrame() { return frameLoad("ops-frame"); }
 function opsTop() { const t = document.querySelector("#app > .top"); const h = t && getComputedStyle(t).display !== "none" ? t.getBoundingClientRect().bottom : 0; document.body.style.setProperty("--ops-top", Math.max(0, h) + "px"); }
 let XQ = "";   // 운행 기록표가 아직 안 떴을 때 열어 둘 교차 검증 창
 function navGo(k) {
-  if (k.startsWith("x:")) { const p = k.slice(2) === "fux" ? "fux" : "tux"; showView("v-sheet"); CUR = k; const f = sheetFrame();
+  if (k.startsWith("x:")) { const p = ["fux", "tux", "odd"].includes(k.slice(2)) ? k.slice(2) : "tux"; showView("v-sheet"); CUR = k; const f = sheetFrame();
     if (FRAME_ON["sheet-frame"]) { try { f.contentWindow.postMessage({ xopen: p }, "*"); } catch (e) {} } else XQ = p;
     document.querySelectorAll("#side [data-side]").forEach(b => b.classList.remove("on")); amDraw(); return; }
   if (k.startsWith("o:")) { const p = k.slice(2); showView("v-ops"); CUR = k; OPS_CUR = p; document.body.classList.add("ops-on"); opsTop();

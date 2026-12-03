@@ -242,6 +242,9 @@ i.why.w-mh { background: #e8eaf6; color: #3949ab; } i.why.w-sum { background: #f
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="hc-config.js"></script><script src="hc-live.js"></script>
+<style>.odd-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.odd-l button{display:grid;grid-template-columns:auto auto 1fr;gap:4px 8px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line,#e3e6ec);border-radius:12px;background:#fff;font:inherit;cursor:pointer;align-items:center}
+.odd-l b{font-size:17px}.odd-l em{font-style:normal;color:var(--muted,#777);font-size:13px;font-weight:700;justify-self:end}.odd-m{grid-column:1/-1;font-size:14.5px;line-height:1.45}.odd-l small{grid-column:1/-1;color:var(--muted,#888);font-size:12.5px}
+.odd-k{font-size:12.5px;font-weight:900;padding:2px 8px;border-radius:7px}.odd-k.late{background:#fff1e0;color:#b45309}.odd-k.early{background:#fde8e8;color:#b42318}.odd-k.gap{background:#eef2ff;color:#3730a3}</style>
 </head><body>
 <div class="boot" id="boot"><div class="boot-in"><span class="boot-sp"></span>불러오는 중…</div></div>
 <header class="top"><div class="in">
@@ -338,6 +341,11 @@ i.why.w-mh { background: #e8eaf6; color: #3949ab; } i.why.w-sum { background: #f
   <div class="acts"><button type="button" class="btn" data-close="tux">닫기</button></div></div>
   <div id="tux-pv" hidden><div id="tux-b"></div><label class="kfx-nt"><input type="checkbox" id="tux-ntf">고친 차량 기사님께 알림 보내기</label>
   <div class="acts"><button type="button" class="btn" id="tux-back">다른 파일 올리기</button><button type="button" class="btn pri" id="tux-ok">반영하기</button></div></div></div></div>
+<div class="sheet" id="odd"><div class="box kfx-box"><h3>출하기록 이상 차량</h3>
+  <p class="note" style="margin-top:0">관리팀 출하기록을 같은 날 다른 차량과 비교해 <b>확인이 필요해 보이는 차량</b>만 모읍니다. 의심 목록일 뿐이니 (배차 순번·장거리·현장 대기 등 정상인 경우도 있음) 보고 판단해 주세요. 지각·조퇴 신청, 퇴근조, 0회 퇴근, 휴가·결근 차량은 뺍니다.</p>
+  <div class="fux-row"><label class="fux-lb">날짜<select id="odd-d"></select></label></div>
+  <div id="odd-b"></div>
+  <div class="acts"><button type="button" class="btn" data-close="odd">닫기</button></div></div></div>
 <div class="sheet" id="kfx"><div class="box kfx-box"><h3>카톡 정정 붙여넣기</h3>
   <div id="kfx-in"><p class="note">관리팀이 카톡으로 보낸 내용을 그대로 붙여넣고 [내용 확인]을 누르세요. 날짜 줄(예: 10월 21일) 아래 '호수 : 이전-정정(사유)' 또는 '호수 : 통행료 금액' 줄을 읽습니다. 바로 저장하지 않고 먼저 보여 드립니다.</p>
   <textarea id="kfx-t" placeholder="10월 21일&#10;207 : 135-140(계산실수)&#10;209 : 통행료 7,800원" enterkeyhint="done"></textarea><p class="shp-msg" id="kfx-msg"></p>
@@ -839,6 +847,38 @@ function tuxRead(f) { if (!window.XLSX) return toast("엑셀 읽기 도구를 �
       TUX = { P, name: f.name }; $("tux-in").hidden = true; $("tux-pv").hidden = false; tuxDraw(); $("tux").querySelector(".box").scrollTop = 0;
     } catch (e) { $("tux-msg").textContent = "엑셀을 읽지 못했습니다. 파일이 맞는지 확인해 주세요."; } };
   fr.readAsArrayBuffer(f); }
+// ===== 출하기록 이상 차량 (관리팀 출하기록만으로 같은 날 다른 차량과 비교 · 의심 목록) =====
+//  늦은 출근?  첫 출하가 같은 조 차량들의 첫 출하(가운데 값)보다 ODD_LATE분 넘게 늦음 (10시 이후) · 지각 신청 없음
+//  일찍 빠짐?  마지막 출하가 그날 차량 3/4이 상차한 시각보다 ODD_EARLY분 넘게 이름 · 조퇴 신청·퇴근조·0회 퇴근 아님 · 같은 현장 다녀온 차량이 한 번 더 했으면 같이 보여 줌
+//  중간 공백?  다음 상차까지가 같은 현장 다녀온 다른 차량 보통 시간의 1.8배 넘고 70분 넘게 더 걸림
+const ODD_LATE = 90, ODD_EARLY = 120;
+function oddDates() { return Object.keys(SHIP_D).filter(d => d <= TODAY && SHIP_D[d] && Array.isArray(SHIP_D[d].rows)).sort().reverse(); }
+function oddBuild(d) { const SL = SHIP_D[d], L = {}, hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), sh = s => String(s || "").replace(/\s+/g, " ");
+  (SL.rows || []).forEach(x => { const c = String(x[0]); if (!CARS.includes(c)) return; const t = String(x[4] || "").replace(/\D/g, "").padStart(4, "0"); (L[c] = L[c] || []).push({ m: +t.slice(0, 2) * 60 + +t.slice(2, 4), s: sh(x[3]) }); });
+  Object.values(L).forEach(a => a.sort((p, q) => p.m - q.m)); const cs = Object.keys(L); if (!cs.length) return { out: [], n: 0 };
+  const med = a => { const b = a.slice().sort((p, q) => p - q), k = b.length >> 1; return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
+  const cyc = {}; cs.forEach(c => L[c].forEach((a, i) => { const b = L[c][i + 1]; if (b) (cyc[a.s] = cyc[a.s] || []).push(b.m - a.m); }));
+  const lasts = cs.map(c => L[c][L[c].length - 1].m).sort((a, b) => a - b), p75 = lasts[Math.floor(lasts.length * .75)];
+  const out = [], why = c => { const r = rec(c, d), lv = leaveOf(c, d); return { r, lv, late: lv === "지각" || r.part === "지각", early: lv === "조퇴" || r.part === "조퇴" || dutyOf(c, d) === "go" || r.g0 || r.st === "home", off: r.st === "leave" || r.st === "absent" || !!r.lvd }; };
+  for (let g = 1; g <= 6; g++) { const gc = cs.filter(c => groupOf(c) === g); if (gc.length < 3) continue; const fm = med(gc.map(c => L[c][0].m));
+    gc.forEach(c => { const f = L[c][0].m, w = why(c); if (f - fm >= ODD_LATE && f >= 600 && !w.late && !w.off) out.push({ c, k: "late", t: "늦은 출근?", msg: "첫 출하 " + hm(f) + " · " + g + "조 첫 출하 가운데 " + hm(Math.round(fm)) + " (" + Math.round(f - fm) + "분 늦음) · 지각 신청 없음" }); }); }
+  cs.forEach(c => { const a = L[c], last = a[a.length - 1], w = why(c); if (w.off) return;
+    if (last.m <= p75 - ODD_EARLY && !w.early) { let more = "";
+      for (const o of cs) { if (o === c) continue; const b = L[o], i = b.findIndex(z => z.s === last.s && Math.abs(z.m - last.m) <= 40); if (i >= 0) { const nx = b.find(z => z.m > last.m + 30); if (nx) { more = " · 같은 현장 다녀온 " + o + "호는 " + hm(nx.m) + "에 한 번 더"; break; } } }
+      out.push({ c, k: "early", t: "일찍 빠짐?", msg: "마지막 출하 " + hm(last.m) + " " + esc(last.s) + more + " · 그날 차량 3/4은 " + hm(p75) + " 이후까지 상차 · 조퇴 신청 없음" }); }
+    a.forEach((x, i) => { const y = a[i + 1], m0 = cyc[x.s] && cyc[x.s].length >= 2 ? med(cyc[x.s]) : 0; if (!y || !m0) return; const gap = y.m - x.m;
+      if (gap > m0 * 1.8 && gap - m0 >= 70) out.push({ c, k: "gap", t: "중간 공백?", msg: hm(x.m) + " " + esc(x.s) + " 출하 → 다음 상차 " + hm(y.m) + " (" + gap + "분 · 같은 현장 다른 차량 보통 " + Math.round(m0) + "분)" }); }); });
+  out.forEach(o => { const r = rec(o.c, d); o.inp = r.st === "work" ? "기사 입력 " + (+r.real || 0) + "회" : stLab0(r).replace(/<[^>]+>/g, ""); o.tl = L[o.c].map(z => hm(z.m)).join(" · "); });
+  const ord = { late: 0, early: 1, gap: 2 }; out.sort((p, q) => ord[p.k] - ord[q.k] || p.c - q.c); return { out, n: cs.length }; }
+function oddDraw() { const d = $("odd-d").value; if (!d) { $("odd-b").innerHTML = '<div class="fux-ok-list">올린 관리팀 출하기록이 없습니다. 운행 기록표 [출하 기록]에서 먼저 올려 주세요.</div>'; return; }
+  const B = oddBuild(d), n = k => B.out.filter(o => o.k === k).length;
+  $("odd-b").innerHTML = '<div class="sh-sum"><div class="' + (n("late") ? 'bad' : 'ok') + '"><small>늦은 출근?</small><b>' + n("late") + '</b>대</div><div class="' + (n("early") ? 'bad' : 'ok') + '"><small>일찍 빠짐?</small><b>' + n("early") + '</b>대</div><div class="' + (n("gap") ? 'bad' : 'ok') + '"><small>중간 공백?</small><b>' + n("gap") + '</b>건</div></div>' +
+    (B.out.length ? '<ul class="odd-l">' + B.out.map(o => '<li><button type="button" data-oddcar="' + o.c + '"><span class="odd-k ' + o.k + '">' + o.t + '</span><b>' + o.c + '호</b><em>' + esc(o.inp) + '</em><span class="odd-m">' + o.msg + '</span><small>출하 ' + o.tl + '</small></button></li>').join("") + '</ul>'
+      : '<div class="fux-ok-list">' + md(d) + ' 출하기록에서 확인이 필요해 보이는 차량이 없습니다 (' + B.n + '대 비교).</div>') +
+    '<p class="note">기준: 늦은 출근 = 같은 조 첫 출하 가운데 값보다 ' + ODD_LATE + '분 넘게 늦음 · 일찍 빠짐 = 그날 차량 3/4보다 ' + ODD_EARLY + '분 넘게 일찍 끝남 · 차량을 누르면 그날 기록 창이 열립니다.</p>'; }
+function oddOpen() { const ds = oddDates(); $("odd-d").innerHTML = ds.length ? ds.map(d => '<option value="' + d + '">' + md(d) + '</option>').join("") : '<option value="">올린 출하기록 없음</option>'; oddDraw(); showSheet("odd"); }
+document.addEventListener("change", e => { if (e.target.id === "odd-d") oddDraw(); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-oddcar]"); if (!b) return; const d = $("odd-d").value; try { parent.postMessage({ sheetCar: b.dataset.oddcar, date: d }, "*"); } catch (x) {} });
 function tuxOpen() { $("tux-msg").textContent = ""; $("tux-in").hidden = false; $("tux-pv").hidden = true; TUX = null;
   $("tux-s").innerHTML = '<option value="">파일에서 찾기</option>' + TUN_SITES.map(t => '<option value="' + esc(t[2] || t[0]) + '">' + esc(t[2] || t[0]) + '</option>').join(""); showSheet("tux"); }
 function fuxOpen() { $("fux-msg").textContent = ""; $("fux-in").hidden = false; $("fux-pv").hidden = true; FUX = null; if (!$("fux-m").value) $("fux-m").value = TODAY.slice(0, 7); showSheet("fux"); }
@@ -1130,7 +1170,7 @@ function resync(S) { const before = planOf(TODAY); applySync(S); calcAll(); DIST
   if ($("rd").classList.contains("show") && !$("rd").classList.contains("closing") && RD) openRec(RD.c, RD.k);
   const L = diffPlan(before, planOf(TODAY), TODAY, CHG_AT[TODAY]);
   if (L.length && D === TODAY) showChg("지금 들어온 오늘 신청 " + L.length + "건", "오늘 " + mdL(TODAY) + " 근무 중에 새로 들어온 결근·조퇴·지각입니다. 화면에 바로 반영했습니다.", L); }
-return { resync, today: () => TODAY, xopen: k => { ["fux", "tux", "kfx"].forEach(id => { if (id !== k && $(id).classList.contains("show")) hideSheet(id); }); if (k === "fux") fuxOpen(); else if (k === "tux") tuxOpen(); } };
+return { resync, today: () => TODAY, xopen: k => { ["fux", "tux", "kfx", "odd"].forEach(id => { if (id !== k && $(id).classList.contains("show")) hideSheet(id); }); if (k === "fux") fuxOpen(); else if (k === "tux") tuxOpen(); else if (k === "odd") oddOpen(); } };
 }
 </script>
 <script>// ===== 관리자 페이지(admin.html) 안의 프레임: ready → boot(D) → data(D) · api(action, p) → apiResult =====
