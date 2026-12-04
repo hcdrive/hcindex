@@ -1,5 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}</style><script>/* 화면 확대 막기: 두 손가락 벌리기 · 두 번 톡톡 */(function(){var s=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,s,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script></head><body><title>관리자 운행현황</title>
+<meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}  .lvs { margin: 4px 0 10px; padding: 10px 12px; border: 1px solid #f5c27a; border-radius: 12px; background: #fff8ec; } .lvs .row { margin-top: 6px; } .lvs .hint { margin: 6px 0 0; }
+</style><script>/* 화면 확대 막기: 두 손가락 벌리기 · 두 번 톡톡 */(function(){var s=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,s,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script></head><body><title>관리자 운행현황</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 
@@ -686,6 +687,7 @@
         <option value="정비3">정비 ③ 일하다 고장, 정비 후 복귀</option>
         <option value="외출">외출 (나갔다가 들어옴)</option>
         <option value="결근">결근</option>
+        <option value="그외">그외 (사유·수치 직접 입력)</option>
         <option value="연차">연차 사용 (상차 후, 가탕 없음)</option>
       </select></div>
     <p class="hint" id="span-hint"></p>
@@ -726,6 +728,9 @@
       </div>
     </div>
     <div class="ga-edit-bar" id="ga-edit-bar" hidden><b id="ga-edit-t"></b><span>값을 고친 뒤 [가탕 수정하기]를 누르세요.</span></div>
+    <div class="lvs" id="lvs" hidden><label class="chk"><input type="checkbox" id="lvs-on" checked> 휴가 입력에도 <b id="lvs-t">조퇴</b> 같이 넣기</label>
+      <div class="row" id="lvs-tr"><span id="lvs-tl">시간</span><select id="lvs-time"><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></div>
+      <p class="hint" id="lvs-h"></p></div>
     <button class="go" id="add" type="button">가탕 넣기</button>
     <button class="ghost" id="ga-cancel" type="button" style="height:50px" hidden>수정 취소</button>
     <button class="ghost danger" id="ga-del" type="button" style="height:50px" hidden>이 가탕 기록 지우기</button>
@@ -918,6 +923,7 @@ const SPAN = {
   "정비1": "그날 첫 출하 ~ 정비 후 첫 상차까지 (지각과 같은 구간 · 영내작업도 1상차)",
   "정비2": "고장 난 시점 ~ 그날 마지막 출하까지 (조퇴와 같은 구간 · 영내작업도 1상차)",
   "정비3": "정비 시작 ~ 정비 끝까지 나간 출하 대수 (영내작업도 1상차로 셈)",
+  "그외": "정해진 구간 없음 · 아래에 가탕 수치와 사유를 직접 넣습니다",
   "외출": "나간 시각 ~ 들어온 시각까지 나간 출하 대수 (조퇴·지각처럼 올림 · 영내작업도 1상차로 셈)",
   "결근": "그날 상차한 차량들의 상차 합계 (영내작업도 1상차 · 17시 이후 상차는 뺌)",
   "연차": "조퇴·정비 대신 연차를 쓴 날. 그날 실탕은 그대로, 가탕은 넣지 않습니다",
@@ -1033,12 +1039,28 @@ document.addEventListener("click", e => { const bm = e.target.closest("[data-bm]
 document.addEventListener("click", e => { if (!e.target.closest("#gs-go") || !GS_VAL) return; const v = GS_VAL;
   if (v.cnt != null) $("cnt").value = v.cnt; if (v.own != null) $("own").value = v.own; if (v.n != null) $("n").value = v.n;
   draw(); drawList(); gshipDraw(); });
-function draw() {
+// 가탕 입력 → 휴가 입력(조퇴·지각·정비)에 같이 넣기: 그날 휴가 입력에 없을 때만 · 시간은 출하기록에서 미리 채움 (고칠 수 있음)
+function lvsType(w) { return w === "조퇴" || w === "지각" ? w : /^정비/.test(w) ? "정비" : ""; }
+function lvsDraw() { const why = $("why").value, ty = lvsType(why), c = String($("car").value), d = $("d").value, box = $("lvs");
+  if (!ty || !/^2\d\d$/.test(c) || !/^\d{4}-\d\d-\d\d$/.test(d) || window.__GA_REPL) { box.hidden = true; return; }
+  const x = ((((window.OPS || {}).D || {}).real || {})[d] || {})[c] || {}, has = x.part === ty || (ty === "정비" && x.part === "정비");
+  if (has) { box.hidden = true; return; }
+  box.hidden = false; $("lvs-t").textContent = ty; const timed = ty !== "정비"; $("lvs-tr").hidden = !timed; $("lvs-tl").textContent = ty === "지각" ? "출근 시간" : "퇴근 시간";
+  if (timed && $("lvs-time").dataset.k !== c + d + ty) { const L = shipOf(d), R = L && Array.isArray(L.rows) ? L.rows.filter(r => String(r[0]) === c).map(r => String(r[4] || "").replace(/\D/g, "").padStart(4, "0")).sort() : [];
+    let h = ty === "지각" ? (R.length ? +R[0].slice(0, 2) : 10) : (R.length ? +R[R.length - 1].slice(0, 2) + 1 : 14); h = Math.max(9, Math.min(16, h));
+    $("lvs-time").value = String(h).padStart(2, "0") + ":00"; $("lvs-time").dataset.k = c + d + ty;
+    $("lvs-h").textContent = R.length ? "출하기록 " + (ty === "지각" ? "첫 상차 " + R[0].slice(0, 2) + ":" + R[0].slice(2) : "마지막 상차 " + R[R.length - 1].slice(0, 2) + ":" + R[R.length - 1].slice(2)) + " 기준으로 미리 골랐습니다. 다르면 바꿔 주세요." : "출하기록이 없어 기본 시간을 골랐습니다. 맞게 바꿔 주세요."; }
+  if (!timed) $("lvs-h").textContent = "그날 휴가 입력에 정비가 없어 같이 넣습니다."; }
+function draw() { setTimeout(lvsDraw, 0);
   const why = $("why").value, n = +$("n").value || 0, cnt = +$("cnt").value || 0, mnt = why.startsWith("정비"), ab = why === "결근";
   $("span-hint").textContent = (why === "연차" ? "" : "구간: ") + SPAN[why];
   $("cnt-l").textContent = ab ? "그날 상차 합계" : "구간 출하 대수";
   $("proof-row").hidden = !mnt; $("mk-row").hidden = !mnt; $("lf-row").hidden = why !== "지각";
-  const lv = why === "연차";
+  const lv = why === "연차", etc = why === "그외";
+  if (etc && !$("man-on").checked) { $("man-on").checked = true; $("man-box").hidden = false; $("add").textContent = "직접 넣은 수치로 가탕 넣기"; }   // 그외: 직접 입력만
+  $("man-on").disabled = etc;
+  if (etc) { ["cnt-row", "tot-row", "tot-hint", "own-row", "own-hint", "ins-row", "proof-row", "mk-row", "lf-row"].forEach(id => { if ($(id)) $(id).hidden = true; }); $("n").closest(".row").hidden = true; $("n").closest(".row").nextElementSibling.hidden = true;
+    $("formula").innerHTML = "그외 사유 · 관리자 직접 입력"; $("v-now").textContent = Math.max(0, +$("man-v").value || 0); $("t-now").textContent = "직접 입력 (사유 필수)"; $("r-now").classList.remove("cut"); return; }
   $("tot-row").hidden = $("tot-hint").hidden = $("own-row").hidden = $("own-hint").hidden = ab || lv;
   $("cnt-row").hidden = lv; $("ins-row").hidden = !lv; $("n").closest(".row").hidden = lv; $("n").closest(".row").nextElementSibling.hidden = lv;
   const used = usedOf(String($("car").value), $("d").value);
@@ -1117,6 +1139,7 @@ let tt = 0; const toast = m => { const t = $("toast"); t.textContent = m; t.clas
 $("add").addEventListener("click", async () => {
   if (!/^2\d\d$/.test(String($("car").value))) return toast("차량을 먼저 골라 주세요.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test($("d").value)) return toast("날짜를 골라 주세요.");
+  if ($("why").value === "그외" && !$("man-why").value.trim()) { $("man-why").focus(); return toast("그외 사유를 적어 주세요."); }
   if (!$("man-on").checked && $("why").value !== "연차") {
     if (!$("cnt-row").hidden && $("cnt").value === "") return toast("구간 출하 대수가 비어 있습니다. 아래 [구간 출하 대수 · 이 차량 상차에 넣기]를 눌러 주세요.");
     if (shipOf($("d").value) && $("gs-r").querySelector(".gs-none") && !$("gs-r").hidden) return toast("출하 시각 확인이 끝나지 않았습니다. 위 안내를 먼저 해결해 주세요.");
@@ -1134,9 +1157,14 @@ $("add").addEventListener("click", async () => {
   if (old) { const k = LIST.indexOf(old); if (k >= 0) LIST.splice(k, 1); x.edited = 1; } window.__GA_REPL = null; $("ga-del").hidden = true; $("ga-cancel").hidden = true; $("ga-edit-bar").hidden = true;
   x.id = res.id || x.id; x.by = "관리자"; x.at = (window.OPS.D && window.OPS.D.now) || ""; LIST = gaSort(LIST.concat([x])); window.__GA_LAST = x; $("l-q").value = ""; GA_SHOW = 10; drawList();
   if (window.opsGaChanged) window.opsGaChanged(x.d, x.car);
+  let lvMsg = "";
+  if (!$("lvs").hidden && $("lvs-on").checked) { const ty = lvsType(x.why), r2 = await window.OPS.api("adminAdd", { no: x.car, type: ty, dates: [x.d], time: ty === "정비" ? "" : $("lvs-time").value, note: "가탕 입력에서 같이 넣음", outside: false });
+    if (r2 && r2.ok) { lvMsg = " · 휴가 입력에 " + ty + "도 넣음"; const R0 = (((window.OPS || {}).D || {}).real || {})[x.d]; if (R0 && R0[x.car] && R0[x.car].st === "work") R0[x.car].part = ty; }
+    else lvMsg = " · 휴가 입력은 못 넣음 (" + ((r2 && r2.msg) || "오류") + ")"; }
+  $("lvs").hidden = true;
   if (x.manual !== undefined) { $("man-on").checked = false; $("man-box").hidden = true; $("man-why").value = ""; }
   $("add").textContent = "가탕 넣기";
-  toast(res.msg || (x.car + "호 가탕 " + (x.manual !== undefined ? x.manual : x._now) + "회 " + (x.edited ? "수정함" : "넣음")));
+  toast((res.msg || (x.car + "호 가탕 " + (x.manual !== undefined ? x.manual : x._now) + "회 " + (x.edited ? "수정함" : "넣음"))) + lvMsg);
 });
 // 수정 중인 가탕 기록 지우기 → adminGaDel
 $("ga-del").addEventListener("click", async () => { const o = window.__GA_REPL; if (!o || !o.id) return toast("지울 기록을 먼저 고르세요.");
