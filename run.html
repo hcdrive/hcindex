@@ -2502,7 +2502,13 @@ function baeRoll() { if (BAE_ROLLING) return; const g = $("bae-grid"), h0 = g.of
   const done = fn => { let ok = false; const end = () => { if (ok) return; ok = true; g.removeEventListener("transitionend", end); fn(); BAE_ROLLING = false; }; g.addEventListener("transitionend", end); setTimeout(end, 700); };
   if (!BAE_ALL) { BAE_ALL = true; drawBae(); if (quick) return; const h1 = g.offsetHeight; BAE_ROLLING = true;
     g.classList.add("unroll"); g.style.height = h0 + "px"; void g.offsetHeight; g.classList.add("roll"); g.style.height = h1 + "px";
-    done(() => { g.classList.remove("roll"); g.style.height = ""; setTimeout(() => g.classList.remove("unroll"), 500); }); }
+    // 펼쳐지는 끝자락(전체 보기 버튼)을 따라 화면도 같이 내려감
+    const sc = $("scr"), btn = $("bae-more"); let on = true; const t0 = performance.now();
+    const follow = () => { if (!on || !sc) return; const sb = sc.getBoundingClientRect().bottom, bb = btn.getBoundingClientRect().bottom + 12;
+      if (bb > sb) sc.scrollTop += Math.max(1, (bb - sb) * .3);   // 한 번에 튀지 않게 조금씩 따라감
+      if (performance.now() - t0 < 1100) requestAnimationFrame(follow); };
+    requestAnimationFrame(follow);
+    done(() => { setTimeout(() => { on = false; }, 400); g.classList.remove("roll"); g.style.height = ""; setTimeout(() => g.classList.remove("unroll"), 500); }); }
   else { const t = g.children[14]; if (quick || !t) { BAE_ALL = false; drawBae(); return; } BAE_ROLLING = true; g.classList.remove("unroll");
     const h1 = Math.round(t.getBoundingClientRect().bottom - g.getBoundingClientRect().top + 7);   // 1~15번(세 줄)까지의 높이
     g.style.height = h0 + "px"; void g.offsetHeight; g.classList.add("roll"); g.style.height = Math.max(40, h1) + "px";
