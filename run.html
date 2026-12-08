@@ -1072,7 +1072,7 @@
   .bae-seg button { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 800; height: 46px; border-radius: 11px; color: var(--muted); cursor: pointer; }
   .bae-seg button.on { background: var(--bg); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); } .bae-seg button:disabled { opacity: .5; cursor: default; }
   .bae-me { border: 2px solid var(--accent); border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); margin-bottom: 12px; min-height: 84px; }
-  .bae-me .l { font-size: 14.5px; color: var(--muted); font-weight: 700; min-width: 0; } .bae-me .l b { display: block; font-size: 13.5px; color: var(--accent); font-weight: 800; margin-top: 3px; line-height: 1.4; }
+  .bae-me .l { font-size: 17px; color: var(--muted); font-weight: 700; min-width: 0; } .bae-me .l b { display: block; font-size: 13.5px; color: var(--accent); font-weight: 800; margin-top: 3px; line-height: 1.4; }
   .bae-me strong { font-size: 46px; color: var(--accent); font-weight: 900; line-height: 1; white-space: nowrap; } .bae-me strong small { font-size: 16px; color: var(--muted); margin-left: 4px; font-weight: 800; }
   .bae-me strong.tx { font-size: 26px; } .bae-me.off { border-color: var(--line); } .bae-me.off strong { color: var(--muted); }
   .bae-panel { border: 1px solid #b9c6d3; border-radius: 10px; overflow: hidden; background: #e9eef3; }
@@ -2474,10 +2474,10 @@ function drawBae() {
   const P = {}; P[d] = ordPri(d);
   const R = HC_ORD.run(ordInput(P), d)[d];
   if (!R) { $("bae-grid").innerHTML = '<div class="bae-x">이날은 출하순번이 없습니다.</div>'; return; }
-  const O = R.order, k = O.findIndex(o => o.c === ME), gl = R.lead + '조 맨 앞 · 조 순서 ' + R.live.join("-");
-  if (k >= 0) { me.className = "bae-me"; me.innerHTML = '<div class="l">내 출하 순번<b>' + gl + '</b></div><strong>' + (k + 1) + '<small>번째</small></strong>'; }
+  const O = R.order, k = O.findIndex(o => o.c === ME);
+  if (k >= 0) { me.className = "bae-me"; me.innerHTML = '<div class="l">내 출하 순번</div><strong>' + (k + 1) + '<small>번째</small></strong>'; }
   else { const du = dutyOf(ME, d), x = (REAL[d] || {})[ME], lv = (ORD_LATE[d] || []).includes(ME) || (x && x.part === "지각") ? "지각" : x && x.st === "absent" ? "결근" : x && x.st === "leave" ? (x.lv === "연차" ? "정비휴무" : x.lv === "특별휴가" ? "경조·공무" : x.lv || "휴가") : "";
-    me.className = "bae-me off"; me.innerHTML = '<div class="l">내 출하 순번<b>' + gl + '</b></div><strong class="tx">' + (R.home.includes(groupOf(ME)) || du === "home" ? "집대기" : lv || "순번 없음") + '</strong>'; }
+    me.className = "bae-me off"; me.innerHTML = '<div class="l">내 출하 순번</div><strong class="tx">' + (R.home.includes(groupOf(ME)) || du === "home" ? "집대기" : lv || "순번 없음") + '</strong>'; }
   const show = BAE_ALL ? O : O.slice(0, 15);
   $("bae-grid").innerHTML = show.map(o => '<div class="bae-t' + (o.c === ME ? ' my' : '') + (o.pr ? ' pr' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<div class="bae-x">순번에 들어갈 차량이 없습니다.</div>';
   $("bae-more").hidden = O.length <= 15; $("bae-more").textContent = BAE_ALL ? "접기 ▴" : "전체 " + O.length + "대 보기 ▾";
