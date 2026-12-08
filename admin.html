@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}</style><script>/* 화면 확대 막기: 두 손가락 벌리기 · 두 번 톡톡 */(function(){var s=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,s,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"><script>/* 갤럭시(안드로이드): 화면을 상태표시줄·아래 버튼줄 밑까지 깔지 않음 (안드로이드는 그 높이를 알려 주지 않아 내용이 가려짐) · 아이폰은 그대로 */if(/Android/i.test(navigator.userAgent)){var vm=document.querySelector('meta[name="viewport"]');if(vm)vm.setAttribute("content",vm.getAttribute("content").replace(/,\s*viewport-fit=cover/,""));}</script><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}</style><script>/* 화면 확대 막기: 두 손가락 벌리기 · 두 번 톡톡 */(function(){var s=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,s,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
 <meta name="robots" content="noindex">
 <title>관리자 · 현창레미콘</title>
 <link rel="manifest" href="admin.webmanifest">
