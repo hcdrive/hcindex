@@ -1066,8 +1066,8 @@
   .rot-warn { font-size: 12.5px; font-weight: 700; color: #8a4b00; background: #fff1e0; border: 1px solid #f5c58a; border-radius: 10px; padding: 6px 10px; margin: 0 0 8px; line-height: 1.5; }
   .rot-note { line-height: 1.5; font-size: 12px; color: var(--muted); margin: 2px 2px 8px; }
   /* ---------- 배차 탭: 내 순번 · 퇴근·집대기 순번 · 출하순번 (대기실 모니터 모양) ---------- */
-  #pg-bae .rot { margin: 0 0 6px; }
-  .bae-h { font-size: 21px; font-weight: 900; margin: 18px 2px 10px; letter-spacing: -.3px; text-align: center; } #pg-bae > .bae-h:first-child { margin-top: 6px; }
+  #pg-bae .rot { margin: 12px 0 0; }
+  #pg-bae h1.bae-h2 { margin: 28px 0 12px !important; }   /* 제목 글꼴·위치는 운행기록 제목(h1)과 같음 */
   .bae-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 14px; padding: 4px; margin: 0 0 12px; gap: 4px; }
   .bae-seg button { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 800; height: 46px; border-radius: 11px; color: var(--muted); cursor: pointer; }
   .bae-seg button.on { background: var(--bg); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); } .bae-seg button:disabled { opacity: .5; cursor: default; }
@@ -1087,8 +1087,10 @@
   .bae-more { display: block; width: 100%; border: 0; border-top: 1px solid #b9c6d3; background: #f5f8fb; font: inherit; font-size: 15px; font-weight: 800; color: #1a56db; padding: 11px; cursor: pointer; }
   .bae-nt { margin: 10px 2px 0; font-size: 13px; color: var(--muted); line-height: 1.6; } .bae-nt b { color: var(--fg); }
   .bae-nl { margin: 6px 0 0; padding-left: 18px; } .bae-nl li { margin-top: 3px; }
-  .bae-grid.open .bae-t:nth-child(n+16) { animation: baeIn .3s ease both; } @keyframes baeIn { from { opacity: 0; transform: translateY(-6px); } }
-  @media (prefers-reduced-motion: reduce) { .bae-grid.open .bae-t { animation: none; } }
+  /* 전체 보기: 족자처럼 아래로 펼침 · 접을 때도 부드럽게 */
+  .bae-grid.roll { overflow: hidden; transition: height .55s cubic-bezier(.22,.8,.3,1); }
+  .bae-grid.unroll .bae-t:nth-child(n+16) { animation: baeIn .45s ease both; } @keyframes baeIn { from { opacity: 0; transform: translateY(-10px); } }
+  @media (prefers-reduced-motion: reduce) { .bae-grid.roll { transition: none; } .bae-grid.unroll .bae-t { animation: none; } }
   .rot-my { margin-top: 4px; display: block; width: 100%; height: 46px; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--bg); color: var(--accent); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
   .rp-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .rp-sum > div { border-radius: 12px; padding: 8px 12px; } .rp-sum .go { background: #e3f5d6; } .rp-sum .home { background: #fff3c4; }
@@ -1195,9 +1197,9 @@
     <div class="legend"><span><b class="ga-n lg-gan">2</b>가탕 횟수</span><span><i style="background:#1f9d55"></i>2시간·17시</span><span><i style="background:#f5b800"></i>잔수·영내·조출</span><span><i style="background:#7c4ddb"></i>터널</span><span><i style="background:#9aa0a6"></i>식권</span></div>
   </section>
 </div><div id="pg-bae" hidden>
-  <h2 class="bae-h">집대기 및 퇴근</h2>
+  <h1>집대기 및 퇴근</h1>
   <div class="rot" id="rot"></div>
-  <h2 class="bae-h">출하순번</h2>
+  <h1 class="bae-h2">출하순번</h1>
   <div class="bae-seg" id="bae-seg"><button type="button" data-bd="t"></button><button type="button" data-bd="n"></button></div>
   <div class="bae-me" id="bae-me"></div>
   <div class="bae-panel"><div class="bae-ph">출하순번</div><div class="bae-grid" id="bae-grid"></div><button type="button" class="bae-more" id="bae-more" hidden></button></div>
@@ -2477,7 +2479,6 @@ function drawBae() {
   else { const du = dutyOf(ME, d), x = (REAL[d] || {})[ME], lv = (ORD_LATE[d] || []).includes(ME) || (x && x.part === "지각") ? "지각" : x && x.st === "absent" ? "결근" : x && x.st === "leave" ? (x.lv === "연차" ? "정비휴무" : x.lv === "특별휴가" ? "경조·공무" : x.lv || "휴가") : "";
     me.className = "bae-me off"; me.innerHTML = '<div class="l">내 출하 순번<b>' + gl + '</b></div><strong class="tx">' + (R.home.includes(groupOf(ME)) || du === "home" ? "집대기" : lv || "순번 없음") + '</strong>'; }
   const show = BAE_ALL ? O : O.slice(0, 15);
-  $("bae-grid").classList.toggle("open", BAE_ALL);
   $("bae-grid").innerHTML = show.map(o => '<div class="bae-t' + (o.c === ME ? ' my' : '') + (o.pr ? ' pr' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<div class="bae-x">순번에 들어갈 차량이 없습니다.</div>';
   $("bae-more").hidden = O.length <= 15; $("bae-more").textContent = BAE_ALL ? "접기 ▴" : "전체 " + O.length + "대 보기 ▾";
   // 빠진 차량: 집대기 조 · 휴가·결근·지각 (관리자 제외 차량은 표시 안 함)
@@ -2494,7 +2495,19 @@ function drawBae() {
 }
 window.drawBae = drawBae;
 document.addEventListener("click", e => { const b = e.target.closest("#bae-seg [data-bd]"); if (b && !b.disabled) { if (BAE_SEL === b.dataset.bd) return; BAE_SEL = b.dataset.bd; BAE_ALL = false; drawBae(); return; }
-  if (e.target.closest("#bae-more")) { BAE_ALL = !BAE_ALL; drawBae(); } });
+  if (e.target.closest("#bae-more")) baeRoll(); });
+// 전체 보기 / 접기: 높이를 재서 그 사이를 부드럽게 늘이고 줄임
+let BAE_ROLLING = false;
+function baeRoll() { if (BAE_ROLLING) return; const g = $("bae-grid"), h0 = g.offsetHeight, quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const done = fn => { let ok = false; const end = () => { if (ok) return; ok = true; g.removeEventListener("transitionend", end); fn(); BAE_ROLLING = false; }; g.addEventListener("transitionend", end); setTimeout(end, 700); };
+  if (!BAE_ALL) { BAE_ALL = true; drawBae(); if (quick) return; const h1 = g.offsetHeight; BAE_ROLLING = true;
+    g.classList.add("unroll"); g.style.height = h0 + "px"; void g.offsetHeight; g.classList.add("roll"); g.style.height = h1 + "px";
+    done(() => { g.classList.remove("roll"); g.style.height = ""; setTimeout(() => g.classList.remove("unroll"), 500); }); }
+  else { const t = g.children[14]; if (quick || !t) { BAE_ALL = false; drawBae(); return; } BAE_ROLLING = true; g.classList.remove("unroll");
+    const h1 = Math.round(t.getBoundingClientRect().bottom - g.getBoundingClientRect().top + 7);   // 1~15번(세 줄)까지의 높이
+    g.style.height = h0 + "px"; void g.offsetHeight; g.classList.add("roll"); g.style.height = Math.max(40, h1) + "px";
+    $("bae-more").textContent = "전체 " + g.children.length + "대 보기 ▾";
+    done(() => { BAE_ALL = false; g.classList.remove("roll"); g.style.height = ""; drawBae(); }); } }
 // ---------- 60대 이번 달 실 회전수 ----------
 let rlMonth = "", rlSort = "rank";
 function drawRL() {
