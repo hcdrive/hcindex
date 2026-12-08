@@ -1066,8 +1066,9 @@
   .rot-warn { font-size: 12.5px; font-weight: 700; color: #8a4b00; background: #fff1e0; border: 1px solid #f5c58a; border-radius: 10px; padding: 6px 10px; margin: 0 0 8px; line-height: 1.5; }
   .rot-note { line-height: 1.5; font-size: 12px; color: var(--muted); margin: 2px 2px 8px; }
   /* ---------- 배차 탭: 내 순번 · 퇴근·집대기 순번 · 출하순번 (대기실 모니터 모양) ---------- */
-  #pg-bae .rot { margin: 10px 0 4px; }
-  .bae-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 14px; padding: 4px; margin: 10px 0 12px; gap: 4px; }
+  #pg-bae .rot { margin: 0 0 6px; }
+  .bae-h { font-size: 21px; font-weight: 900; margin: 18px 2px 10px; letter-spacing: -.3px; text-align: center; } #pg-bae > .bae-h:first-child { margin-top: 6px; }
+  .bae-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 14px; padding: 4px; margin: 0 0 12px; gap: 4px; }
   .bae-seg button { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 800; height: 46px; border-radius: 11px; color: var(--muted); cursor: pointer; }
   .bae-seg button.on { background: var(--bg); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); } .bae-seg button:disabled { opacity: .5; cursor: default; }
   .bae-me { border: 2px solid var(--accent); border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); margin-bottom: 12px; min-height: 84px; }
@@ -1194,8 +1195,9 @@
     <div class="legend"><span><b class="ga-n lg-gan">2</b>가탕 횟수</span><span><i style="background:#1f9d55"></i>2시간·17시</span><span><i style="background:#f5b800"></i>잔수·영내·조출</span><span><i style="background:#7c4ddb"></i>터널</span><span><i style="background:#9aa0a6"></i>식권</span></div>
   </section>
 </div><div id="pg-bae" hidden>
-  <h1>출하순번</h1>
+  <h2 class="bae-h">집대기 및 퇴근</h2>
   <div class="rot" id="rot"></div>
+  <h2 class="bae-h">출하순번</h2>
   <div class="bae-seg" id="bae-seg"><button type="button" data-bd="t"></button><button type="button" data-bd="n"></button></div>
   <div class="bae-me" id="bae-me"></div>
   <div class="bae-panel"><div class="bae-ph">출하순번</div><div class="bae-grid" id="bae-grid"></div><button type="button" class="bae-more" id="bae-more" hidden></button></div>
