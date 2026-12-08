@@ -1080,6 +1080,7 @@
   .bae-t { background: linear-gradient(#f3f6f9, #cdd8e2); border: 1px solid #9fb1c2; border-radius: 4px; text-align: center; padding: 3px 0 4px; box-shadow: inset 0 1px 0 #fff; min-width: 0; }
   .bae-t small { display: block; font-size: 11px; font-weight: 800; color: #33475b; border-bottom: 1px solid #b8c6d3; margin: 0 6px 2px; line-height: 15px; }
   .bae-t b { font-size: 21px; font-weight: 900; color: #1d2b38; letter-spacing: .5px; }
+  .bae-t.pr b { color: #d92d20; }
   .bae-t.my { background: linear-gradient(#fff3e3, #ffd59c); border-color: #e8590c; box-shadow: 0 0 0 2px #e8590c; }
   .bae-grid .bae-x { grid-column: 1 / -1; text-align: center; padding: 18px 8px; font-size: 14.5px; font-weight: 700; color: #4a5b6c; line-height: 1.5; }
   .bae-more { display: block; width: 100%; border: 0; border-top: 1px solid #b9c6d3; background: #f5f8fb; font: inherit; font-size: 15px; font-weight: 800; color: #1a56db; padding: 11px; cursor: pointer; }
@@ -2475,7 +2476,7 @@ function drawBae() {
     me.className = "bae-me off"; me.innerHTML = '<div class="l">내 출하 순번<b>' + gl + '</b></div><strong class="tx">' + (R.home.includes(groupOf(ME)) || du === "home" ? "집대기" : lv || "순번 없음") + '</strong>'; }
   const show = BAE_ALL ? O : O.slice(0, 15);
   $("bae-grid").classList.toggle("open", BAE_ALL);
-  $("bae-grid").innerHTML = show.map(o => '<div class="bae-t' + (o.c === ME ? ' my' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<div class="bae-x">순번에 들어갈 차량이 없습니다.</div>';
+  $("bae-grid").innerHTML = show.map(o => '<div class="bae-t' + (o.c === ME ? ' my' : '') + (o.pr ? ' pr' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<div class="bae-x">순번에 들어갈 차량이 없습니다.</div>';
   $("bae-more").hidden = O.length <= 15; $("bae-more").textContent = BAE_ALL ? "접기 ▴" : "전체 " + O.length + "대 보기 ▾";
   // 빠진 차량: 집대기 조 · 휴가·결근·지각 (관리자 제외 차량은 표시 안 함)
   const inO = new Set(O.map(o => o.c)), lv = [], ab = [], la = [];
@@ -2484,7 +2485,7 @@ function drawBae() {
   if (R.home.length) out.push(R.home.join("·") + "조 집대기"); if (lv.length) out.push(srt(lv) + " 휴가"); if (ab.length) out.push(srt(ab) + " 결근"); if (la.length) out.push(srt(la) + " 지각");
   const pw = d === n && t ? '오늘' : '전 근무일', nts = [];
   if (P[d] === null) nts.push('<b>선배차가 아직 확정되지 않아 지금 순번에는 선배차가 반영되어 있지 않습니다.</b> ' + pw + ' 일보가 모두 들어와 선배차가 확정되면 첫 조 바로 뒤에 들어가고, 그만큼 뒤 순번이 밀립니다.');
-  else if (P[d] && P[d].length) nts.push('선배차가 확정되어 순번에 반영되었습니다 (첫 조 바로 뒤).');
+  else if (O.some(o => o.pr)) nts.push('선배차가 확정되어 순번에 반영되었습니다 (첫 조 바로 뒤) · <b style="color:#d92d20">빨간 숫자</b>가 선배차입니다.');
   nts.push('휴가·결근·지각 신청, 교대, 집대기에 변동이 있으면 순번이 바뀔 수 있습니다.');
   if (d !== t) nts.push('내일 순번은 예정이며, 실제 순번은 당일 아침에 다시 확인해 주세요.');
   $("bae-nt").innerHTML = (out.length ? '<b>빠진 차량</b> ' + esc(out.join(" · ")) : '') + '<ul class="bae-nl">' + nts.map(x => '<li>' + x + '</li>').join("") + '</ul>';

@@ -277,7 +277,7 @@ html.ordm .top .today { display: inline-flex; align-items: center; }
 .od-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; padding: 7px; } @media (max-width: 900px) { .od-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .od-t { background: linear-gradient(#f3f6f9, #cdd8e2); border: 1px solid #9fb1c2; border-radius: 4px; text-align: center; padding: 3px 0 4px; box-shadow: inset 0 1px 0 #fff; min-width: 0; }
 .od-t small { display: block; font-size: 11.5px; font-weight: 800; color: #33475b; border-bottom: 1px solid #b8c6d3; margin: 0 6px 2px; line-height: 16px; }
-.od-t b { font-size: 22px; font-weight: 900; color: #1d2b38; letter-spacing: .5px; }
+.od-t b { font-size: 22px; font-weight: 900; color: #1d2b38; letter-spacing: .5px; } .od-t.pr b { color: #d92d20; }
 .od-gl { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
 .od-gl span { font-size: 13px; font-weight: 800; border-radius: 8px; padding: 4px 10px; background: var(--bg); } .od-gl span.lead { background: var(--accent-bg); color: var(--accent); } .od-gl span.hm { background: #fff3c4; color: #7a5a00; }
 .od-out { margin-top: 12px; display: grid; gap: 6px; font-size: 14px; } .od-out div { display: flex; gap: 10px; align-items: baseline; } .od-out div > b { flex: 0 0 74px; font-size: 13px; color: var(--muted); } .od-out span { font-weight: 700; line-height: 1.6; }
@@ -729,7 +729,7 @@ function drawOrd() {
   $("od-tag").innerHTML = D > TODAY ? '<span class="od-tag est">예정 · 휴가·교대가 바뀌면 같이 바뀜</span>' : D === TODAY ? '<span class="od-tag ok">오늘</span>' : '<span class="od-tag">지난 날</span>';
 
   $("od-sum").innerHTML = '<span>첫 조 <b>' + R.lead + '조</b></span><span>조 순서 <b>' + R.live.join("-") + '</b></span><span>조 안 순서 <b>' + ((R.off % 10) + 1) + '번째 차량부터</b></span><span>순번 <b>' + R.order.length + '대</b></span>';
-  $("od-grid").innerHTML = R.order.map(o => '<div class="od-t' + (o.pri ? ' pri' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<p class="od-none" style="grid-column:1/-1;padding:10px">순번에 들어갈 차량이 없습니다.</p>';
+  $("od-grid").innerHTML = R.order.map(o => '<div class="od-t' + (o.pr ? ' pr' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<p class="od-none" style="grid-column:1/-1;padding:10px">순번에 들어갈 차량이 없습니다.</p>';
   const seq = []; for (let i = 0, g = R.F; i < 6; i++, g = g % 6 + 1) seq.push(g);
   $("od-gl").innerHTML = seq.map(g => '<span class="' + (R.home.includes(g) ? 'hm' : g === R.lead ? 'lead' : '') + '">' + g + '조' + (R.home.includes(g) ? ' 집대기' : g === R.lead ? ' 첫 조' : '') + '</span>').join("");
   // 빠진 차량 (집대기 조 제외)

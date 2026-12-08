@@ -48,7 +48,7 @@
       var ins = moved.map(function (c) { return { c: c, g: here[c].g, pri: 1 }; });
       order = order.slice(0, k).concat(ins, order.slice(k));
     }
-    order.forEach(function (o, n) { o.n = n + 1; });
+    order.forEach(function (o, n) { o.n = n + 1; if (P.indexOf(o.c) >= 0) o.pr = 1; });   // pr: 선배차 (첫 조에 그대로 있는 선배차 포함) · pri: 첫 조 뒤로 옮긴 선배차
     return { d: d, F: F, off: off, lead: lead, live: live, home: H, order: order, priEst: est, slots: on };
   }
   // 실제 첫 상차 조: 순번에 남은 조를 앞에서부터 보며 그 조 자리의 차량(선배차로 옮긴 차량 제외) 중 한 대라도 상차했으면 그 조
