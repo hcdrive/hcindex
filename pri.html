@@ -263,7 +263,37 @@ main > section.card:not(.c-avg):not(.c-cg), .c-nx, .c-lv, .c-tn, #vtabs, .hdr-r,
 main .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 @media (min-width: 1100px) { main .grid2:first-of-type { grid-template-columns: minmax(0, 1fr); } }
 </style>
-<script src="hc-config.js"></script><script src="hc-live.js"></script>
+<script src="hc-config.js"></script><script src="hc-live.js"></script><script src="ord.js"></script>
+<script>var ORD_MODE = /[?&]ord=1/.test(location.search); if (ORD_MODE) document.documentElement.classList.add("ordm");</script>
+<style>
+/* ===== 출하순번 (관리자 메뉴 '출하순번' = 이 화면을 ord=1 로 띄움) ===== */
+#v-ord { display: none; } html.ordm #v-ord { display: grid; gap: 16px; }
+html.ordm main > :not(#v-ord), html.ordm .top .brand small { display: none !important; }
+html.ordm .top .today { display: inline-flex; align-items: center; }
+.od-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14.5px; font-weight: 700; color: var(--muted); margin: -4px 0 12px; } .od-sum b { color: var(--fg); font-weight: 900; }
+.od-tag { display: inline-block; font-size: 12px; font-weight: 900; border-radius: 6px; padding: 2px 8px; } .od-tag.est { background: var(--amber-bg); color: var(--amber); } .od-tag.ok { background: var(--green-bg); color: var(--green); }
+.od-panel { border: 1px solid #b9c6d3; border-radius: 10px; overflow: hidden; background: #e9eef3; }
+.od-ph { background: linear-gradient(#dfe7ef, #cfd9e3); text-align: center; font-weight: 900; font-size: 17px; padding: 8px; border-bottom: 1px solid #b9c6d3; color: #33475b; }
+.od-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; padding: 7px; } @media (max-width: 900px) { .od-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.od-t { background: linear-gradient(#f3f6f9, #cdd8e2); border: 1px solid #9fb1c2; border-radius: 4px; text-align: center; padding: 3px 0 4px; box-shadow: inset 0 1px 0 #fff; min-width: 0; }
+.od-t small { display: block; font-size: 11.5px; font-weight: 800; color: #33475b; border-bottom: 1px solid #b8c6d3; margin: 0 6px 2px; line-height: 16px; }
+.od-t b { font-size: 22px; font-weight: 900; color: #1d2b38; letter-spacing: .5px; }
+.od-gl { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.od-gl span { font-size: 13px; font-weight: 800; border-radius: 8px; padding: 4px 10px; background: var(--bg); } .od-gl span.lead { background: var(--accent-bg); color: var(--accent); } .od-gl span.hm { background: #fff3c4; color: #7a5a00; }
+.od-out { margin-top: 12px; display: grid; gap: 6px; font-size: 14px; } .od-out div { display: flex; gap: 10px; align-items: baseline; } .od-out div > b { flex: 0 0 74px; font-size: 13px; color: var(--muted); } .od-out span { font-weight: 700; line-height: 1.6; }
+.od-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.od-btn { height: 44px; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; color: var(--fg); }
+.od-btn.copy { background: #fff4e6; color: #b45309; border-color: #f5c27a; } .od-btn.pri { background: var(--accent); color: #fff; border-color: var(--accent); }
+.od-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 700; }
+.od-act select, .od-anc input { height: 42px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; font-weight: 800; background: var(--card); color: var(--fg); }
+.od-seg { display: inline-flex; background: var(--bg); border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 10px; } .od-seg button { border: 0; background: none; height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 14.5px; font-weight: 800; color: var(--muted); cursor: pointer; } .od-seg button.on { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.od-cars { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; } @media (max-width: 700px) { .od-cars { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.od-cars button { height: 44px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; color: var(--fg); padding: 0; position: relative; }
+.od-cars button.on { background: #fde8e8; border-color: #e5484d; color: #b42318; } .od-cars button.fx { background: #eceef1; border-color: #c4cad2; color: #6b7280; } .od-cars button.fx.in { background: var(--green-bg); border-color: #7cc35a; color: var(--green); }
+.od-cars button small { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 9.5px; font-weight: 800; line-height: 1; }
+.od-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; } .od-chips b { font-size: 14px; font-weight: 900; background: var(--bg); border-radius: 8px; padding: 4px 10px; } .od-none { font-size: 14px; color: var(--muted); }
+.od-anc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .od-anc input[type=text] { width: 110px; }
+</style>
 <style>button.mopen.pri-copy { margin-top: 8px; background: #fff4e6; color: #b45309; border-color: #f5c27a; font-weight: 900; }</style>
 </head><body>
 <div class="boot" id="boot"><div class="boot-in"><span class="boot-sp"></span>불러오는 중…</div></div>
@@ -309,6 +339,28 @@ main .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
     <div class="tw" style="max-height:none"><table class="t" id="st"></table></div>
     <button type="button" class="btn" id="s-more" hidden style="margin-top:10px;width:100%;height:46px">더 보기</button>
   </section>
+  <section id="v-ord">
+    <section class="card"><h2>출하순번 <small id="od-d"></small><span class="r" id="od-tag"></span></h2>
+      <div class="od-sum" id="od-sum"></div>
+      <div class="od-panel"><div class="od-ph">출하순번</div><div class="od-grid" id="od-grid"></div></div>
+      <div class="od-gl" id="od-gl"></div>
+      <div class="od-out" id="od-out"></div>
+      <div class="od-btns"><button type="button" class="od-btn copy" id="od-copy">순번 복사 (카톡)</button></div>
+      <div class="od-act" id="od-act"></div>
+      <p class="note">휴가·결근·지각·제외 차량은 건너뛰고, 집대기 조는 빠집니다. 교대한 두 차량은 서로 자리를 바꾸고, 선배차는 첫 조 마지막 차량 바로 뒤에 들어갑니다(첫 조에 있는 선배차는 제자리). 기사 화면에는 오늘·내일 순번만 보이고, 제외 차량 표시는 없습니다.</p>
+    </section>
+    <section class="card"><h2>순번 제외 차량 <small>집행부·관리위원 등 · 제외해도 선배차면 들어감</small></h2>
+      <div class="od-seg" id="od-seg"><button type="button" data-ods="fix" class="on">매일 제외</button><button type="button" data-ods="day">이날만</button></div>
+      <div class="od-chips" id="od-chips"></div>
+      <p class="note" id="od-tip"></p>
+      <div class="od-cars" id="od-cars"></div>
+    </section>
+    <section class="card"><h2>순번 기준 <small>처음 시작한 날 · 그날 첫차</small></h2>
+      <div class="od-sum" id="od-anc-t"></div>
+      <div class="od-anc"><input type="date" id="od-anc-d" enterkeyhint="next"><input type="text" id="od-anc-c" inputmode="numeric" maxlength="3" placeholder="첫차 호수" enterkeyhint="done"><button type="button" class="od-btn" id="od-anc-save">기준 바꾸기</button></div>
+      <p class="note">기준은 처음 한 번만 정하면 됩니다. 그 뒤로는 날마다 실제 첫 상차 조를 보고 자동으로 넘어갑니다. 순번이 어긋났을 때만 바꾸세요.</p>
+    </section>
+  </section>
 </main>
 <div class="sheet" id="chg"><div class="box chg-box">
   <div class="cf-warn">변동 알림</div>
@@ -345,7 +397,7 @@ const isWork = d => !isOff(d) || (WEEKEND[d] || []).length > 0;
 let DAYS, NEXT;
 function calcDays() { DAYS = []; for (let x = REC_START; x <= TODAY; x = addDay(x, 1)) if (isWork(x)) DAYS.push(x); let x = addDay(TODAY, 1); while (!isWork(x)) x = addDay(x, 1); NEXT = x; }
 // 서버 자료 (officeSync)
-let REAL = {}, REAL_SITES = {}, CARRY = {}, LEAVE_SEED = {}, LEAVE_TIME = {}, CHG_AT = {}, SPECIAL_WHY = {}, DUTY = {}, EDITS = {}, CHK = {}, TUN = {}, PRI_EX = {}, SHIP_D = {}, VAC = {};
+let ORD = {}, ORD_LATE = {}, REAL = {}, REAL_SITES = {}, CARRY = {}, LEAVE_SEED = {}, LEAVE_TIME = {}, CHG_AT = {}, SPECIAL_WHY = {}, DUTY = {}, EDITS = {}, CHK = {}, TUN = {}, PRI_EX = {}, SHIP_D = {}, VAC = {};
 let SITE_LIST = [], SITE_MEMO = {}, SITE_TAB_ON = true, ACCT_EDIT_ON = true, DEVICES = [], TUN_SITES = [];
 const isReal = d => !!REAL[d];
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString("ko-KR");
@@ -383,7 +435,7 @@ function applySync(S) {
   HOLI = Object.assign({}, S.holidayNames || {}); (S.holidays || []).forEach(d => { if (!HOLI[d]) HOLI[d] = "공휴일"; });
   WEEKEND = S.weekendWork || {}; DUTY = S.duty || {}; SPECIAL_WHY = JSON.parse(JSON.stringify(S.special || {}));
   REAL = S.real || {}; REAL_SITES = S.sites || {}; CARRY = S.carry || {};
-  EDITS = convEdits(S.edits); CHK = S.chk || {}; TUN = S.tun || {}; PRI_EX = S.priEx || {}; VAC = S.vac || {};
+  EDITS = convEdits(S.edits); CHK = S.chk || {}; TUN = S.tun || {}; PRI_EX = S.priEx || {}; VAC = S.vac || {}; ORD = JSON.parse(JSON.stringify(S.ord || {})); ORD_LATE = S.late || {};
   Object.keys(SHIP_D).forEach(k => delete SHIP_D[k]); Object.keys(S.ship || {}).forEach(d => { let v = S.ship[d]; if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = null; } } if (v && Array.isArray(v.rows)) SHIP_D[d] = v; });
   SITE_LIST = (S.sites2 || []).map(r => [String(r[0]), r[1]]); SITE_MEMO = {}; Object.keys(S.siteMeta || {}).forEach(n => { if (S.siteMeta[n] && S.siteMeta[n].m) SITE_MEMO[n] = S.siteMeta[n].m; });
   SITE_TAB_ON = S.siteTab !== 0; ACCT_EDIT_ON = S.acctEdit !== 0; DEVICES = S.devices || []; TUN_SITES = (S.rates && S.rates.tunnel) || [];
@@ -478,7 +530,7 @@ applySiteTab(SITE_TAB_ON);
 // 탭: 운행 현황 / 현장 거리
 document.addEventListener("click", e => { const b = e.target.closest("#vtabs [data-v]"); if (!b) return; const site = b.dataset.v === "site";
   document.querySelectorAll("#vtabs [data-v]").forEach(x => x.classList.toggle("on", x === b)); document.body.classList.toggle("v-site-on", site); $("v-site").hidden = !site; if (site) drawSite(); scrollTo(0, 0); });
-let NAV = DAYS.slice();   // 출하실은 오늘까지만 (다음날로 넘어가지 않음 · 다음 근무일은 아래 박스로)
+let NAV = ORD_MODE ? DAYS.concat(NEXT) : DAYS.slice();   // 출하순번 화면은 다음 근무일까지 · 출하실은 오늘까지만 (다음날로 넘어가지 않음 · 다음 근무일은 아래 박스로)
 let D = TODAY, TN = "lo", AV = "lo";
 const lab = r => r.st === "rest" ? ["비번", "s-rest"] : r.st === "leave" ? (r.lv === "연차" ? ["정비휴무", "s-mh"] : r.lv === "특별휴가" ? [r.why || "특별휴가", "s-sp"] : [r.lv, "s-sum"]) : r.st === "absent" ? ["결근", "s-ab"] : r.st === "home" ? (r.g0 ? ["0회 퇴근", "s-go"] : ["집대기", "s-home"])
   : r.part === "조퇴" ? ["조퇴", "s-early"] : r.part === "지각" ? ["지각", "s-late"] : r.part === "정비" ? ["차량고장", "s-mnt"] : r.go ? ["퇴근조", "s-go"] : null;
@@ -506,6 +558,7 @@ function draw() {
   const EXD = PRI_EX[tgt] || {};   // 관리자가 '선배차 제외'로 고른 차량 (그날만 · 관리자 페이지에서 정함)
   drawPriEx(tgt, noPriDay, priAll, accP);
   for (const c of priAll) { if (pri.length >= 5) break; if ((R[c].st === "work" || R[c].st === "none") && R[c].part !== "지각" && !EXD[c]) pri.push(c); else priSkip.push(c); }   // 지각도 선배차에서 뺌 · 아직 입력 전(none)인 차량은 출근으로 봄
+  ORD_PRI = { d: tgt, L: HP ? null : noPriDay ? [] : pri.slice() };   // 출하순번 화면용 (보고 있는 날의 선배차)
   // 전날(바로 앞 근무일) 회전수 = 실 회전 + 영내작업 × 0.5 (합친 숫자만 표시)
   let pvD = addDay(D, -1); while (!isWork(pvD) && pvD > REC_START) pvD = addDay(pvD, -1);
   // 표시: 실 회전 "3회", 영내작업이 있으면 "3회+영1"
@@ -565,6 +618,7 @@ function draw() {
     '<div><small>조퇴 예정 <em class="nx-n"><b>' + pt("er").length + '</b>대</em> · 예상 퇴근 시간</small><b>' + (pt("er").map(c => c + ' <i class="tm">' + (P[c][2] || "시간 미정") + '</i>').join(", ") || "없음") + '</b></div>' +
     '<div><small>지각 예정 <em class="nx-n"><b>' + pt("la").length + '</b>대</em> · 예상 출근 시간</small><b>' + (pt("la").map(c => c + ' <i class="tm">' + (P[c][2] || "시간 미정") + '</i>').join(", ") || "없음") + '</b></div>' +
     (pt("mn").length ? '<div><small>정비 예정 <em class="nx-n"><b>' + pt("mn").length + '</b>대</em> · 출근은 하고 정비 시간만큼 빠짐</small><b>' + pt("mn").join(", ") + '</b></div>' : '');
+  if (ORD_MODE) drawOrd();
 }
 $("d-prev").onclick = () => { const p = NAV.filter(x => x < D).pop(); if (p) { D = p; draw(); } };   // 보는 날이 목록에 없어도(주말 등) 바로 앞 날로
 $("d-next").onclick = () => { const n = NAV.find(x => x > D); if (n) { D = n; draw(); } };
@@ -651,7 +705,85 @@ function stkDraw() { const all = stkSeries(STK_C), L = STK_R ? all.slice(-STK_R)
 document.addEventListener("click", e => { const li = e.target.closest("[data-stk]"); if (li) { STK_C = li.dataset.stk; stkDraw(); showSheet("stk"); return; }
   const r = e.target.closest("[data-rng]"); if (r) { STK_R = +r.dataset.rng; document.querySelectorAll("[data-rng]").forEach(x => x.classList.toggle("on", x === r)); stkDraw(); return; }
   if (e.target.id === "stk" || e.target.closest("[data-close='stk']")) hideSheet("stk"); });
-$("d-in").min = REC_START; snapshots(); draw();
+// ===== 출하순번 (관리자 메뉴 '출하순번') · 계산은 ord.js (기사 화면과 같은 규칙) =====
+var ORD_PRI = null, ORD_SEG = "fix", ORD_BUSY = false, ORD_TXT = "";
+function grpCars(g, d) { return CARS.filter(c => groupOf(c) === g).sort((a, b) => a - b); }
+function ordShipN(c, d) { const L = SHIP_D[d]; if (!L) return null; return L.rows.filter(x => String(x[0]) === c).reduce((a, x) => a + (+x[5] || 0), 0); }
+function ordInput(pd) {
+  const fix = (ORD.fix || []).map(String), ex = ORD.ex || {}, inc = ORD.inc || {};
+  return { anchor: ORD.anchor, first: ORD.first || {}, groupOf: c => groupOf(c), groupCars: grpCars, isWork: d => !isOff(d), duty: d => DUTY[d],
+    skip: (c, d) => { if ((ORD_LATE[d] || []).includes(c)) return true; const r = rec(c, d); return r.st === "leave" || r.st === "absent" || r.st === "rest" || r.part === "지각"; },
+    excluded: (c, d) => (fix.includes(c) && !(inc[d] || []).includes(c)) || (ex[d] || []).includes(c),
+    loaded: (c, d) => { const n = ordShipN(c, d); if (n !== null) return n; const x = (REAL[d] || {})[c]; if (!x) return null; return x.st === "work" ? +x.real || 0 : 0; },
+    pri: d => pd && pd.d === d ? pd.L : null };
+}
+const dl2 = d => (+d.slice(5, 7)) + "/" + (+d.slice(8)) + "(" + W[wd(d)] + ")";
+function drawOrd() {
+  const A = ORD.anchor || HC_ORD.DEF_ANCHOR, I = ordInput(ORD_PRI), RR = HC_ORD.run(I, D), R = RR[D];
+  $("od-anc-t").innerHTML = '지금 기준 <b>' + dl2(A.d) + ' 첫차 ' + esc(A.c) + '호</b>' + (ORD.anchor ? '' : ' (처음 설정값)');
+  $("od-anc-d").value = A.d; $("od-anc-c").value = A.c;
+  if (D < A.d) { $("od-d").textContent = mdL(D); $("od-tag").innerHTML = ''; $("od-sum").innerHTML = '기준일(' + dl2(A.d) + ') 전 날짜라 순번이 없습니다.'; $("od-grid").innerHTML = ''; $("od-gl").innerHTML = ''; $("od-out").innerHTML = ''; $("od-act").innerHTML = ''; $("od-copy").hidden = true; drawOrdEx(); return; }
+  if (!R) { $("od-d").textContent = mdL(D); $("od-tag").innerHTML = ''; $("od-sum").innerHTML = '쉬는 날(주말·공휴일)은 출하순번이 없습니다. 다음 근무일로 넘어갑니다.'; $("od-grid").innerHTML = ''; $("od-gl").innerHTML = ''; $("od-out").innerHTML = ''; $("od-act").innerHTML = ''; $("od-copy").hidden = true; drawOrdEx(); return; }
+  const est = D > TODAY || (ORD_PRI && ORD_PRI.L === null);
+  $("od-d").textContent = mdL(D);
+  $("od-tag").innerHTML = D > TODAY ? '<span class="od-tag est">예정 · 휴가·교대가 바뀌면 같이 바뀜</span>' : D === TODAY ? '<span class="od-tag ok">오늘</span>' : '<span class="od-tag">지난 날</span>';
+
+  $("od-sum").innerHTML = '<span>첫 조 <b>' + R.lead + '조</b></span><span>조 순서 <b>' + R.live.join("-") + '</b></span><span>조 안 순서 <b>' + ((R.off % 10) + 1) + '번째 차량부터</b></span><span>순번 <b>' + R.order.length + '대</b></span>';
+  $("od-grid").innerHTML = R.order.map(o => '<div class="od-t' + (o.pri ? ' pri' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<p class="od-none" style="grid-column:1/-1;padding:10px">순번에 들어갈 차량이 없습니다.</p>';
+  const seq = []; for (let i = 0, g = R.F; i < 6; i++, g = g % 6 + 1) seq.push(g);
+  $("od-gl").innerHTML = seq.map(g => '<span class="' + (R.home.includes(g) ? 'hm' : g === R.lead ? 'lead' : '') + '">' + g + '조' + (R.home.includes(g) ? ' 집대기' : g === R.lead ? ' 첫 조' : '') + '</span>').join("");
+  // 빠진 차량 (집대기 조 제외)
+  const inO = new Set(R.order.map(o => o.c)), outs = { lv: [], ab: [], la: [], ex: [] };
+  R.slots.forEach(s => { if (inO.has(s.c)) return; const r = rec(s.c, D); if ((ORD_LATE[D] || []).includes(s.c) || r.part === "지각") outs.la.push(s.c); else if (r.st === "absent") outs.ab.push(s.c); else if (r.st === "leave" || r.st === "rest") outs.lv.push(s.c); else outs.ex.push(s.c); });
+  const sw = ((DUTY[D] || {}).sw || []), pri = R.order.filter(o => o.pri).map(o => o.c);
+  const ln = (k, L) => '<div><b>' + k + '</b><span>' + (L.length ? L.sort((a, b) => a - b).join(" · ") : '<span class="od-none">없음</span>') + '</span></div>';
+  $("od-out").innerHTML = ln("휴가", outs.lv) + ln("결근", outs.ab) + ln("지각", outs.la) + ln("제외", outs.ex) +
+    '<div><b>선배차</b><span>' + (ORD_PRI && ORD_PRI.L === null ? '<span class="od-none">아직 정해지지 않음 (일보가 모두 들어오면 들어감)</span>' : pri.length ? pri.join(" · ") + ' <span class="od-none">(첫 조 뒤)</span>' : '<span class="od-none">첫 조 밖 선배차 없음</span>') + '</span></div>' +
+    (sw.length ? '<div><b>교대</b><span>' + sw.map(x => x[0] + ' ↔ ' + x[1] + ' (' + (x[2] === "home" ? "집대기" : "퇴근") + ')').join(" · ") + '</span></div>' : '');
+  $("od-copy").hidden = !R.order.length;
+  ORD_TXT = (+D.slice(5, 7)) + "월 " + (+D.slice(8)) + "일(" + W[wd(D)] + ") 출하순번\n" + Array.from({ length: Math.ceil(R.order.length / 5) }, (_, i) => R.order.slice(i * 5, i * 5 + 5).map(o => o.c).join(" ")).join("\n");
+  // 실제 첫 상차 조 (오늘·지난 날)
+  if (D > TODAY) { $("od-act").innerHTML = ''; }
+  else { const f = (ORD.first || {})[D], auto = (() => { const o = Object.assign({}, I, { first: {} }); return HC_ORD.run(o, D)[D].act; })(), src = SHIP_D[D] ? "관리팀 출하기록" : "기사 입력 회전수";
+    $("od-act").innerHTML = '<span>이날 실제 첫 상차 조</span><select id="od-first"><option value="">자동 (' + auto + '조 · ' + src + ')</option>' + [1, 2, 3, 4, 5, 6].map(g => '<option value="' + g + '"' + (+f === g ? ' selected' : '') + '>' + g + '조 (관리자 지정)</option>').join("") + '</select><span class="od-none">→ 다음 근무일 첫 조 ' + (R.act % 6 + 1) + '조</span>'; }
+  drawOrdEx();
+}
+function drawOrdEx() {
+  const fix = (ORD.fix || []).map(String), ex = (ORD.ex || {})[D] || [], inc = (ORD.inc || {})[D] || [];
+  document.querySelectorAll("#od-seg [data-ods]").forEach(b => b.classList.toggle("on", b.dataset.ods === ORD_SEG));
+  if (ORD_SEG === "fix") {
+    $("od-chips").innerHTML = fix.length ? fix.slice().sort((a, b) => a - b).map(c => '<b>' + c + '</b>').join("") : '<span class="od-none">매일 제외하는 차량이 없습니다.</span>';
+    $("od-tip").textContent = "누르면 매일 제외 / 다시 누르면 풀림 · 풀 때까지 날마다 출하순번에서 빠집니다.";
+    $("od-cars").innerHTML = CARS.map(c => '<button type="button" data-odc="' + c + '"' + (fix.includes(c) ? ' class="on"' : '') + '>' + c + '</button>').join("");
+  } else {
+    const L = CARS.filter(c => (fix.includes(c) && !inc.includes(c)) || ex.includes(c));
+    $("od-chips").innerHTML = L.length ? L.map(c => '<b>' + c + '</b>').join("") : '<span class="od-none">' + md(D) + ' 제외 차량 없음</span>';
+    $("od-tip").textContent = md(D) + " 그날만 · 빨강 = 이날만 제외 · 회색 = 매일 제외 (누르면 이날만 넣기) · 초록 = 매일 제외지만 이날은 넣음";
+    $("od-cars").innerHTML = CARS.map(c => { const f = fix.includes(c); return '<button type="button" data-odc="' + c + '" class="' + (f ? 'fx' + (inc.includes(c) ? ' in' : '') : ex.includes(c) ? 'on' : '') + '">' + c + (f ? '<small>' + (inc.includes(c) ? '이날 넣음' : '매일') + '</small>' : '') + '</button>'; }).join("");
+  }
+}
+async function ordSave(o, label, detail, okMsg) { if (ORD_BUSY) return false; ORD_BUSY = true;
+  const r = await api("adminKvSet", { kind: "set", key: "ord", value: o, label: label, detail: detail || "", okMsg: okMsg });
+  ORD_BUSY = false; if (!r.ok) { toast(r.msg || "저장하지 못했습니다.", true); return false; }
+  ORD = o; const y = window.scrollY; draw(); window.scrollTo(0, y); toast(okMsg || "저장했습니다."); return true; }
+const ordClone = () => JSON.parse(JSON.stringify(ORD || {}));
+document.addEventListener("click", async e => { const t = e.target;
+  const sg = t.closest("[data-ods]"); if (sg) { ORD_SEG = sg.dataset.ods; drawOrdEx(); return; }
+  const b = t.closest("[data-odc]"); if (b) { const c = b.dataset.odc, o = ordClone(); o.fix = (o.fix || []).map(String); o.ex = o.ex || {}; o.inc = o.inc || {};
+    if (ORD_SEG === "fix") { const on = o.fix.includes(c); o.fix = on ? o.fix.filter(x => x !== c) : o.fix.concat(c).sort((a, b) => a - b);
+      return ordSave(o, "출하순번 매일 제외 " + (on ? "풀림" : "지정"), c + "호", c + "호 매일 제외 " + (on ? "풀림" : "지정")); }
+    const tog = (k) => { const L = (o[k][D] || []).map(String), on = L.includes(c); o[k][D] = on ? L.filter(x => x !== c) : L.concat(c); if (!o[k][D].length) delete o[k][D]; return on; };
+    if (o.fix.includes(c)) { const on = tog("inc"); return ordSave(o, md(D) + " 출하순번 " + (on ? "제외(매일)로 되돌림" : "이날만 넣기"), c + "호", c + "호 " + md(D) + (on ? " 다시 제외" : " 이날만 순번에 넣음")); }
+    const on = tog("ex"); return ordSave(o, md(D) + " 출하순번 이날만 제외 " + (on ? "풀림" : "지정"), c + "호", c + "호 " + md(D) + " 제외 " + (on ? "풀림" : "지정")); }
+  if (t.closest("#od-copy") && ORD_TXT) { copyText(ORD_TXT).then(ok => toast(ok ? "복사했습니다. 카톡에 붙여 넣으세요." : "복사하지 못했습니다. 다시 눌러 주세요.", !ok)); return; }
+  if (t.closest("#od-anc-save")) { const d = $("od-anc-d").value, c = $("od-anc-c").value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || isOff(d)) return toast("기준 날짜는 근무일로 골라 주세요.", true);
+    if (!CARS.includes(c)) return toast("첫차 호수를 확인해 주세요.", true);
+    const o = ordClone(); o.anchor = { d: d, c: c }; return ordSave(o, "출하순번 기준 바꿈", md(d) + " 첫차 " + c + "호", "기준: " + md(d) + " 첫차 " + c + "호"); }
+});
+document.addEventListener("change", e => { if (e.target.id !== "od-first") return; const v = e.target.value, o = ordClone(); o.first = o.first || {}; if (v) o.first[D] = +v; else delete o.first[D];
+  ordSave(o, md(D) + " 실제 첫 상차 조 " + (v ? v + "조 지정" : "자동"), "", md(D) + " 실제 첫 조 " + (v ? v + "조로 지정" : "자동으로")); });
+$("d-in").min = REC_START; if (ORD_MODE) { document.querySelector(".top .brand").firstChild.nodeValue = "출하순번 "; document.title = "출하순번"; } snapshots(); draw();
 // ===== 선배차 복사: "선배차 201 202 203 204 205 입니다." 를 클립보드로 =====
 var PRI_COPY;   // var · 초기값 없음: 그리기(draw)가 이 줄보다 먼저 돌아 값을 넣어도 지워지지 않게
 function copyText(t) { let ok = false; try { const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", ""); a.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); ok = document.execCommand("copy"); a.remove(); } catch (e) {}
@@ -680,7 +812,7 @@ document.addEventListener("click", async e => { const t = e.target;
 function noteN() { $("avg-from").textContent = (+REC_START.slice(5, 7)) + "월 " + (+REC_START.slice(8)) + "일"; $("avg-n").textContent = CARS.length; $("stk-n").textContent = CARS.length; } noteN();
 // 오늘 처음 열면 변동 알림 (기기마다 하루 한 번)
 // 서버 자료가 바뀌었을 때 (3분마다 확인 · 새로고침 · 7시·16시): 화면을 다시 그리고, 오늘 새로 들어온 결근·조퇴·지각은 바로 팝업
-function resync(S) { const before = planOf(TODAY); applySync(S); NAV = DAYS.slice(); if (!NAV.includes(D)) D = TODAY; snapshots(); noteN(); draw();
+function resync(S) { const before = planOf(TODAY); applySync(S); NAV = ORD_MODE ? DAYS.concat(NEXT) : DAYS.slice(); if (!NAV.includes(D)) D = TODAY; snapshots(); noteN(); draw();
   const L = diffPlan(before, planOf(TODAY), TODAY, CHG_AT[TODAY]);
   if (L.length && D === TODAY) showChg("지금 들어온 오늘 신청 " + L.length + "건", "오늘 " + mdL(TODAY) + " 근무 중에 새로 들어온 결근·조퇴·지각입니다. 화면에 바로 반영했습니다.", L); }
 return { resync, today: () => TODAY };

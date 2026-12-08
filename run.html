@@ -924,7 +924,7 @@
   .wkend-note { font-size: 12.5px; color: var(--amber); }
 
   .nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(68px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line);
-         display: grid; grid-template-columns: repeat(3, 1fr); z-index: 10; }
+         display: grid; grid-template-columns: repeat(4, 1fr); z-index: 10; }
   .nav span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; color: var(--muted); }
   .nav span.on { color: var(--accent); font-weight: 800; }
   .nav svg { width: 24px; height: 24px; }
@@ -1065,6 +1065,27 @@
   .rp-rule { background: var(--card); border-radius: 12px; padding: 10px 12px; margin: 4px 0 6px; } .rp-rule b { font-size: 13.5px; } .rp-rule p { font-size: 13px; color: var(--muted); margin: 6px 0 0; line-height: 1.55; } .rp-rule p.w { color: #8a4b00; font-weight: 700; }
   .rot-warn { font-size: 12.5px; font-weight: 700; color: #8a4b00; background: #fff1e0; border: 1px solid #f5c58a; border-radius: 10px; padding: 6px 10px; margin: 0 0 8px; line-height: 1.5; }
   .rot-note { line-height: 1.5; font-size: 12px; color: var(--muted); margin: 2px 2px 8px; }
+  /* ---------- 배차 탭: 내 순번 · 퇴근·집대기 순번 · 출하순번 (대기실 모니터 모양) ---------- */
+  #pg-bae .rot { margin: 0 0 12px; }
+  .bae-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 14px; padding: 4px; margin: 10px 0 12px; gap: 4px; }
+  .bae-seg button { border: 0; background: none; font: inherit; font-size: 16px; font-weight: 800; height: 46px; border-radius: 11px; color: var(--muted); cursor: pointer; }
+  .bae-seg button.on { background: var(--bg); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); } .bae-seg button:disabled { opacity: .5; cursor: default; }
+  .bae-me { border: 2px solid var(--accent); border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); margin-bottom: 12px; min-height: 84px; }
+  .bae-me .l { font-size: 14.5px; color: var(--muted); font-weight: 700; min-width: 0; } .bae-me .l b { display: block; font-size: 13.5px; color: var(--accent); font-weight: 800; margin-top: 3px; line-height: 1.4; }
+  .bae-me strong { font-size: 46px; color: var(--accent); font-weight: 900; line-height: 1; white-space: nowrap; } .bae-me strong small { font-size: 16px; color: var(--muted); margin-left: 4px; font-weight: 800; }
+  .bae-me strong.tx { font-size: 26px; } .bae-me.off { border-color: var(--line); } .bae-me.off strong { color: var(--muted); }
+  .bae-panel { border: 1px solid #b9c6d3; border-radius: 10px; overflow: hidden; background: #e9eef3; }
+  .bae-ph { background: linear-gradient(#dfe7ef, #cfd9e3); text-align: center; font-weight: 800; font-size: 16px; padding: 7px; border-bottom: 1px solid #b9c6d3; color: #33475b; }
+  .bae-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding: 7px; }
+  .bae-t { background: linear-gradient(#f3f6f9, #cdd8e2); border: 1px solid #9fb1c2; border-radius: 4px; text-align: center; padding: 3px 0 4px; box-shadow: inset 0 1px 0 #fff; min-width: 0; }
+  .bae-t small { display: block; font-size: 11px; font-weight: 800; color: #33475b; border-bottom: 1px solid #b8c6d3; margin: 0 6px 2px; line-height: 15px; }
+  .bae-t b { font-size: 21px; font-weight: 900; color: #1d2b38; letter-spacing: .5px; }
+  .bae-t.my { background: linear-gradient(#fff3e3, #ffd59c); border-color: #e8590c; box-shadow: 0 0 0 2px #e8590c; }
+  .bae-grid .bae-x { grid-column: 1 / -1; text-align: center; padding: 18px 8px; font-size: 14.5px; font-weight: 700; color: #4a5b6c; line-height: 1.5; }
+  .bae-more { display: block; width: 100%; border: 0; border-top: 1px solid #b9c6d3; background: #f5f8fb; font: inherit; font-size: 15px; font-weight: 800; color: #1a56db; padding: 11px; cursor: pointer; }
+  .bae-nt { margin: 10px 2px 0; font-size: 13px; color: var(--muted); line-height: 1.6; } .bae-nt b { color: var(--fg); }
+  .bae-grid.open .bae-t:nth-child(n+16) { animation: baeIn .3s ease both; } @keyframes baeIn { from { opacity: 0; transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .bae-grid.open .bae-t { animation: none; } }
   .rot-my { margin-top: 4px; display: block; width: 100%; height: 46px; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--bg); color: var(--accent); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
   .rp-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .rp-sum > div { border-radius: 12px; padding: 8px 12px; } .rp-sum .go { background: #e3f5d6; } .rp-sum .home { background: #fff3c4; }
@@ -1120,6 +1141,7 @@
   body > .nav { height: calc(64px + env(safe-area-inset-bottom)) !important; z-index: 11; }
   body > .nav span { gap: 4px !important; font-size: 13px !important; font-weight: 600 !important; } body > .nav span.on { font-weight: 600 !important; } body > .nav span svg { width: 24px; height: 24px; }
 </style>
+<script src="ord.js"></script>
 </head>
 <body>
 <header class="tbar"><div class="in"><span class="tl"><button type="button" class="hbell" data-host="bell" aria-label="알림"><span class="bell-n hidden" id="bell-n"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button></span><span class="tr"><b id="top-me"></b><button type="button" class="hout" data-host="who-out">로그아웃</button></span></div></header>
@@ -1127,7 +1149,7 @@
   <div class="ptr-ball" id="ptr-ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
   <div class="ptr-txt" id="ptr-txt">당겨서 새로고침</div>
 </div>
-<div id="scr"><div class="wrap" id="ptr-page">
+<div id="scr"><div class="wrap" id="ptr-page"><div id="pg-run">
   <h1>운행기록</h1>
   <div class="tp-box" id="tp-box" hidden role="button" tabindex="0" aria-label="선배차 · 누르면 평균 자세히"></div>
 
@@ -1168,9 +1190,15 @@
     <div class="grid" id="grid"></div>
     <div class="legend lv-legend"><span><b class="lg-we">토</b>주말·공휴일</span><span><b class="lg-off">연차</b>연차·휴가</span><span><b class="lg-off">비번</b>주말 가동일 · 출근 차량 아님</span><span><b class="lg-ab">결근</b>가탕 자동</span><span><b class="lg-pt">조퇴</b>조퇴·지각</span><span><b class="lg-mn">정비</b>정비</span><span><b class="lg-go">20</b>퇴근조</span></div>
     <div class="legend"><span><b class="ga-n lg-gan">2</b>가탕 횟수</span><span><i style="background:#1f9d55"></i>2시간·17시</span><span><i style="background:#f5b800"></i>잔수·영내·조출</span><span><i style="background:#7c4ddb"></i>터널</span><span><i style="background:#9aa0a6"></i>식권</span></div>
-    <div class="rot" id="rot"></div>
   </section>
-</div></div><!-- #scr -->
+</div><div id="pg-bae" hidden>
+  <h1>오늘 배차</h1>
+  <div class="bae-seg" id="bae-seg"><button type="button" data-bd="t"></button><button type="button" data-bd="n"></button></div>
+  <div class="bae-me" id="bae-me"></div>
+  <div class="rot" id="rot"></div>
+  <div class="bae-panel"><div class="bae-ph">출하순번</div><div class="bae-grid" id="bae-grid"></div><button type="button" class="bae-more" id="bae-more" hidden></button></div>
+  <p class="bae-nt" id="bae-nt"></p>
+</div></div></div><!-- #scr -->
 
 <div class="sheet confirm" id="confirm"><div class="panel cf-panel">
   <div id="cf-body"></div>
@@ -1337,6 +1365,7 @@
 <nav class="nav">
   <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>운행거리</span>
   <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg>운행기록</span>
+  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h2M11 9h2M15 9h2M7 13h2M11 13h2M15 13h2M7 17h2"/></svg>배차</span>
   <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>휴가</span>
 </nav>
 <div class="toast" id="toast"></div>
@@ -1599,6 +1628,7 @@ function render() {
   }
   $("grid").innerHTML = h;
   drawRot();
+  try { setPage(D.page || window.RUN_PAGE); } catch (e) {}
   inLockDraw();
 }
 
@@ -1707,7 +1737,7 @@ function recOf(no, d) {
   if (no !== ME && REAL[d] && (REAL[d][no] || d <= TODAY)) { const x = REAL[d][no] || (d === TODAY ? { st: "pending" } : { st: "rest" });   // 서버 기록 · 오늘 아직 안 쓴 차량은 '작성 전' · 앞날짜는 휴가 줄만 있으므로 없는 차량은 아래 규칙으로
     if (x.st === "pending") return { st: "pending" }; if (x.st === "rest") return { st: "off0" }; if (x.st === "home") return x.g0 ? { st: "home", g0: 1 } : { st: "home" }; if (x.st === "absent") return { st: "absent", gaSet: x.ga && !x.gaAuto ? +x.ga : 0 };
     if (x.st === "leave") { const why = x.why || (SPECIAL[d] || {})[no]; return { st: "leave", lv: x.lv === "특별휴가" && why ? why : x.lv === "연차" ? "정비휴무" : x.lv }; }
-    const o = { real: x.real, yard: x.yard || 0, late: +x.late || 0, ga: x.ga, st: "work" }; if (x.who) o.who = true; if (x.go) o.go = true; if (x.lvd && !x.part) o.lv = x.lvd === "연차" ? "정비휴무" : x.lvd; else if (x.part || x.note) o.lv = x.part || x.note; return o; }   // who: 입력했다는 표시만 (값은 아직) → 평균 확정에는 안 들어감
+    const o = { real: x.real, yard: x.yard || 0, late: +x.late || 0, ga: x.ga, st: "work" }; if (x.gaNote) o.gaNote = x.gaNote; if (x.who) o.who = true; if (x.go) o.go = true; if (x.lvd && !x.part) o.lv = x.lvd === "연차" ? "정비휴무" : x.lvd; else if (x.part || x.note) o.lv = x.part || x.note; return o; }   // who: 입력했다는 표시만 (값은 아직) → 평균 확정에는 안 들어감
   const du = dutyMe(no, d);
   if (du === "home") return { st: "home", lvSaved: no === ME && LEAVE[d] && LEAVE[d] !== "결근" ? LEAVE[d] : "" };                              // 집대기: 0회 — 결근·연차 예정이었어도 집대기가 우선 (가탕 없음)
   // 결근 > 퇴근조: 퇴근조 날 결근이면 그대로 결근 (집대기 날 결근은 위에서 집대기로 처리)
@@ -1723,7 +1753,8 @@ function recOf(no, d) {
   if (no === ME && LEAVE[d] === "결근") { const x = (REAL[d] || {})[ME]; return { st: "absent", gaSet: x && x.st === "absent" && x.ga && !x.gaAuto ? +x.ga : 0 }; }                          // 휴가 탭: 결근 → 가탕 자동
   if (no === ME && (!DB[d] || DB[d].part === "go0") && REAL[d] && REAL[d][ME] && REAL[d][ME].gaOnly) { const x = REAL[d][ME]; return { real: 0, yard: 0, late: 0, ga: +x.ga || 0, st: "work", lv: x.part || "" }; }   // 기록 없이 관리자가 가탕만 넣은 날
   if (no === ME) { const r = DB[d]; if (r && r.part === "go0" && !(+r.real) && !(+r.yard)) return { st: "home", g0: 1 };   // 0회 퇴근 = 계산은 집대기처럼 · 표시는 퇴근 초록
-    return r ? { real: realOf(r), yard: +r.yard || 0, late: +r.late || 0, ga: +r.ga || 0, st: r.absent ? "absent" : "work" } : { st: "none" }; }
+    if (!r) { const sx = (REAL[d] || {})[ME]; if (sx && sx.st === "home") return sx.g0 ? { st: "home", g0: 1 } : { st: "home" }; return { st: "none" }; }   // 관리자가 대신 넣은 0회 퇴근: 서버에서 집대기(0회)로 바뀌어 오므로 내 기록 목록에는 없음
+    const o = { real: realOf(r), yard: +r.yard || 0, late: +r.late || 0, ga: +r.ga || 0, st: r.absent ? "absent" : "work" }, gx = (REAL[d] || {})[ME]; if (gx && gx.gaNote) o.gaNote = gx.gaNote; return o; }
   return { st: "none" };
 }
 // 평균은 매달·매년 초기화하지 않음: 기록을 처음 시작한 날부터 오늘까지 전부 누적
@@ -1798,13 +1829,14 @@ function fleetUpTo(d) {
 const PRI_LIMIT = -3, PRI_MAX = 5;
 // d = 기준일(그날까지 누적). 선배차는 d 다음 근무일 것이라, 그날 결근·연차·휴가·집대기 등으로 출근하지 않는 차량은 빼고 다음 순번이 들어감
 const offOn = (c, x) => { const r = recOf(c, x); return ["leave", "absent", "home", "off0"].includes(r.st) || r.lv === "지각" || (c === ME && LEAVE[x] === "지각"); };   // 지각도 선배차에서 뺌
+const PRI_EX = D.priEx || {}, priExOn = (c, x) => !!(x && (PRI_EX[x] || {})[c]);   // 관리자가 그날 선배차에서 뺀 차량
 function priorityCars(acc, d) {
   const nd = d ? nextWork(d) : "";
-  return Object.keys(acc).filter(c => acc[c] <= PRI_LIMIT).sort((a, b) => acc[a] - acc[b] || a - b).filter(c => !nd || !offOn(c, nd)).slice(0, PRI_MAX);
+  return Object.keys(acc).filter(c => acc[c] <= PRI_LIMIT).sort((a, b) => acc[a] - acc[b] || a - b).filter(c => !nd || (!offOn(c, nd) && !priExOn(c, nd))).slice(0, PRI_MAX);
 }
 // 다음 근무일에 출근 안 해서 선배차에서 빠진 차량 (안내용)
 function prioritySkipped(acc, d) { const nd = nextWork(d), L = Object.keys(acc).filter(c => acc[c] <= PRI_LIMIT).sort((a, b) => acc[a] - acc[b] || a - b), out = []; let n = 0;
-  for (const c of L) { if (n >= PRI_MAX) break; if (offOn(c, nd)) out.push(c); else n++; } return out; }
+  for (const c of L) { if (n >= PRI_MAX) break; if (offOn(c, nd) || priExOn(c, nd)) out.push(c); else n++; } return out; }
 // 내일 선배차 예측
 //  · 그날 모든 차량이 작성을 마치면 평균 확정 → 우선배차 목록 확정
 //  · 아직 작성 안 한 차량 / 가탕이 아직 안 들어간 조퇴·지각 차량이 있으면, 그 차량들이 나올 수 있는 값의 범위를
@@ -2407,6 +2439,53 @@ document.addEventListener("click", e => {
   if (e.target.closest("#rot-my")) openRotPop();
   else if (e.target.closest("#rp-close") || e.target.id === "rot-pop") $("rot-pop").classList.remove("show");
 });
+// ---------- 배차 탭: 출하순번 (계산은 ord.js · 관리자 '출하순번'과 같은 규칙) ----------
+//  · 오늘 / 내일(다음 근무일) · 오후 5시부터는 내일이 먼저
+//  · 출하순번은 처음 15대(3줄)만 · [전체 N대 보기]로 펼침 · 내 차량은 주황
+//  · 오늘 퇴근조는 기사 화면에 표시하지 않음 (시스템이 다음 날 첫 조를 정할 때만 씀) · 관리자 제외 차량도 따로 표시하지 않음
+const ORD = D.ord || {}, ORD_LATE = D.late || {}, ORD_FIX = (ORD.fix || []).map(String);
+const ordShip = {}; function ordShipN(c, d) { if (!(d in ordShip)) { let L = (D.ship || {})[d] || null; if (typeof L === "string") { try { L = JSON.parse(L); } catch (e) { L = null; } } ordShip[d] = L && Array.isArray(L.rows) ? L.rows : null; }
+  const R = ordShip[d]; return R ? R.filter(x => String(x[0]) === c).reduce((a, x) => a + (+x[5] || 0), 0) : null; }
+const ordGrp = {}; function ordGroupCars(g) { return ordGrp[g] || (ordGrp[g] = CARS_ALL.filter(c => groupOf(c) === g).sort((a, b) => a - b)); }
+function ordSkip(c, d) { if ((ORD_LATE[d] || []).includes(c)) return true; const x = (REAL[d] || {})[c]; if (!x) return false; return x.st === "leave" || x.st === "absent" || x.st === "rest" || x.part === "지각"; }
+function ordPri(tgt) { if (isOff(tgt)) return []; const L0 = workDays().filter(x => !isOff(x) && x < tgt), base = L0[L0.length - 1]; if (!base || nextWork(base) !== tgt) return [];
+  const cd = confirmedDay(); if (!cd || cd < base) return null; return priorityCars(fleetUpTo(base).acc, base); }
+function ordInput(P) { return { anchor: ORD.anchor, first: ORD.first || {}, groupOf: c => groupOf(c), groupCars: ordGroupCars, isWork: d => !isOff(d), duty: d => DUTY[d], skip: ordSkip,
+  excluded: (c, d) => (ORD_FIX.includes(c) && !((ORD.inc || {})[d] || []).includes(c)) || ((ORD.ex || {})[d] || []).includes(c),
+  loaded: (c, d) => { const n = ordShipN(c, d); if (n !== null) return n; const x = (REAL[d] || {})[c]; if (!x || x.st === "pending") return null; return x.st === "work" ? +x.real || 0 : 0; },
+  pri: d => P[d] === undefined ? [] : P[d] }; }
+let BAE_SEL = "", BAE_ALL = false;
+function drawBae() {
+  if (!window.HC_ORD) { $("bae-grid").innerHTML = '<div class="bae-x">출하순번을 불러오지 못했습니다. 아래로 당겨 새로고침해 주세요.</div>'; return; }
+  const t = isOff(TODAY) ? "" : TODAY, n = nextWork(TODAY), TMR = HC_ORD.addDay(TODAY, 1);
+  if (!BAE_SEL) BAE_SEL = !t || afterClose() ? "n" : "t";
+  const d = BAE_SEL === "t" && t ? t : n, dl = x => (+x.slice(5, 7)) + "/" + (+x.slice(8)) + "(" + W[wd(x)] + ")";
+  const bt = $("bae-seg").querySelector('[data-bd="t"]'), bn = $("bae-seg").querySelector('[data-bd="n"]');
+  bt.textContent = t ? "오늘 " + dl(t) : "오늘 쉬는 날"; bt.disabled = !t; bn.textContent = (n === TMR ? "내일 " : "") + dl(n);
+  bt.classList.toggle("on", d === t); bn.classList.toggle("on", d !== t);
+  const A = ORD.anchor || HC_ORD.DEF_ANCHOR, me = $("bae-me");
+  if (d < A.d) { me.className = "bae-me off"; me.innerHTML = '<div class="l">내 출하 순번<b>' + dl(A.d) + '부터 나옵니다</b></div><strong class="tx">-</strong>'; $("bae-grid").innerHTML = '<div class="bae-x">' + dl(A.d) + '부터 출하순번이 나옵니다.</div>'; $("bae-more").hidden = true; $("bae-nt").innerHTML = ''; return; }
+  const P = {}; P[d] = ordPri(d);
+  const R = HC_ORD.run(ordInput(P), d)[d];
+  if (!R) { $("bae-grid").innerHTML = '<div class="bae-x">이날은 출하순번이 없습니다.</div>'; return; }
+  const O = R.order, k = O.findIndex(o => o.c === ME), gl = R.lead + '조 맨 앞 · 조 순서 ' + R.live.join("-");
+  if (k >= 0) { me.className = "bae-me"; me.innerHTML = '<div class="l">내 출하 순번<b>' + gl + '</b></div><strong>' + (k + 1) + '<small>번째</small></strong>'; }
+  else { const du = dutyOf(ME, d), x = (REAL[d] || {})[ME], lv = (ORD_LATE[d] || []).includes(ME) || (x && x.part === "지각") ? "지각" : x && x.st === "absent" ? "결근" : x && x.st === "leave" ? (x.lv === "연차" ? "정비휴무" : x.lv === "특별휴가" ? "경조·공무" : x.lv || "휴가") : "";
+    me.className = "bae-me off"; me.innerHTML = '<div class="l">내 출하 순번<b>' + gl + '</b></div><strong class="tx">' + (R.home.includes(groupOf(ME)) || du === "home" ? "집대기" : lv || "순번 없음") + '</strong>'; }
+  const show = BAE_ALL ? O : O.slice(0, 15);
+  $("bae-grid").classList.toggle("open", BAE_ALL);
+  $("bae-grid").innerHTML = show.map(o => '<div class="bae-t' + (o.c === ME ? ' my' : '') + '"><small>' + o.n + '</small><b>' + o.c + '</b></div>').join("") || '<div class="bae-x">순번에 들어갈 차량이 없습니다.</div>';
+  $("bae-more").hidden = O.length <= 15; $("bae-more").textContent = BAE_ALL ? "접기 ▴" : "전체 " + O.length + "대 보기 ▾";
+  // 빠진 차량: 집대기 조 · 휴가·결근·지각 (관리자 제외 차량은 표시 안 함)
+  const inO = new Set(O.map(o => o.c)), lv = [], ab = [], la = [];
+  R.slots.forEach(s => { if (inO.has(s.c)) return; const x = (REAL[d] || {})[s.c]; if ((ORD_LATE[d] || []).includes(s.c) || (x && x.part === "지각")) la.push(s.c); else if (x && x.st === "absent") ab.push(s.c); else if (x && (x.st === "leave" || x.st === "rest")) lv.push(s.c); });
+  const srt = L => L.sort((a, b) => a - b).join("·"), out = [];
+  if (R.home.length) out.push(R.home.join("·") + "조 집대기"); if (lv.length) out.push(srt(lv) + " 휴가"); if (ab.length) out.push(srt(ab) + " 결근"); if (la.length) out.push(srt(la) + " 지각");
+  $("bae-nt").innerHTML = (out.length ? '<b>빠진 차량</b> ' + esc(out.join(" · ")) + '<br>' : '') + (P[d] === null ? '선배차는 ' + (d === n && t ? '오늘' : '전 근무일') + ' 일보가 모두 들어오면 첫 조 뒤에 들어갑니다.<br>' : '') + '휴가·교대가 바뀌면 순번도 바로 바뀝니다.';
+}
+window.drawBae = drawBae;
+document.addEventListener("click", e => { const b = e.target.closest("#bae-seg [data-bd]"); if (b && !b.disabled) { if (BAE_SEL === b.dataset.bd) return; BAE_SEL = b.dataset.bd; BAE_ALL = false; drawBae(); return; }
+  if (e.target.closest("#bae-more")) { BAE_ALL = !BAE_ALL; drawBae(); } });
 // ---------- 60대 이번 달 실 회전수 ----------
 let rlMonth = "", rlSort = "rank";
 function drawRL() {
@@ -2489,6 +2568,7 @@ function ilboHTML(d) {
       // 엑셀과 같은 색: 휴가·정비 = 노랑 / 결근 = 빨강 / 조퇴·지각 = 주황 (실탕 칸 ~ 잔수 줄까지, 합·평균은 그대로)
       const du = dutyOf(c, d), kind = lvKind(lv), Y = r.g0 ? " xg" : r.st === "absent" || kind === "ab" ? " xr" : off || du === "home" ? " y" : lv === "정비" ? " xp" : kind === "part" ? " xo" : du === "go" ? " xg" : "", sum = FL.mon[c], fsum = Math.round(sum * 10) / 10, av = FL.acc[c];
       if (lv) { (lv === "정비" ? mnts : lvKind(lv) === "part" ? parts : offs).push(c + (lv === "정비" ? "" : "(" + lv + ")")); memo.push(c + "(" + lv + ")"); }
+      if (r.gaNote) memo.push(c + "(" + esc(r.gaNote) + ")");   // '그외' 가탕 사유
       const sw = dutySwap(c, d); if (sw) memo.push('<span class="' + (sw.kind === "home" ? "m-home" : "m-go") + '">' + c + '-' + sw.other + '</span>');   // 바꾼 짝 (엑셀처럼 주황=집대기, 초록=퇴근)
       if (r.st === "work") { dayReal += r.real || 0; dayGa += r.ga || 0; } if (r.st === "absent") dayGa += r.ga || 0;
       daySvc += e.svc || 0; dayJan += e.jan || 0; if (r.st === "work") dayYard += r.yard || 0; dayKm += e.km || 0; dayToll += e.toll || 0;
@@ -3375,8 +3455,13 @@ document.addEventListener("input", e => { const t = e.target; if (!t.matches || 
   if (v !== t.value) { t.value = v; t.dispatchEvent(new Event("input", { bubbles: true })); } }, true);
 </script>
 <script>/* 아래 메뉴 · 종 · 로그아웃 → 바깥 화면(index.html)이 처리 */
-document.querySelectorAll("body > .nav span").forEach((s, i) => { if (i !== 1) s.addEventListener("click", () => { try { parent.postMessage({ goView: i === 0 ? "dist" : "vac" }, "*"); } catch (e) {} }); });
+document.querySelectorAll("body > .nav span").forEach((s, i) => s.addEventListener("click", () => { const v = ["dist", "run", "bae", "vac"][i]; if (v === (window.RUN_PAGE || "run")) return; try { parent.postMessage({ goView: v }, "*"); } catch (e) {} }));
 document.querySelectorAll("[data-host]").forEach(b => b.addEventListener("click", () => { try { parent.postMessage({ hostClick: b.dataset.host }, "*"); } catch (e) {} }));
+// 운행기록 / 배차: 같은 화면 안에서 쪽만 바꿈 (바깥 화면이 { page } 를 보냄)
+window.RUN_PAGE = "run";
+function setPage(p) { p = p === "bae" ? "bae" : "run"; window.RUN_PAGE = p; document.getElementById("pg-run").hidden = p !== "run"; document.getElementById("pg-bae").hidden = p !== "bae";
+  document.querySelectorAll("body > .nav span").forEach((s, i) => s.classList.toggle("on", i === (p === "bae" ? 2 : 1))); if (p === "bae" && window.drawBae) { try { window.drawBae(); } catch (e) { console.error(e); } } }
+addEventListener("message", e => { const m = e.data || {}; if (m.page) setPage(m.page); });
 addEventListener("message", e => { const m = e.data || {}; if (m.bellN !== undefined) { const el = document.getElementById("bell-n"); el.textContent = m.bellN > 9 ? "9+" : String(m.bellN); el.classList.toggle("hidden", !m.bellN); } if (m.slide) { const w = document.getElementById("ptr-page"); w.classList.remove("in-r", "in-l"); void w.offsetWidth; w.classList.add(m.slide === "r" ? "in-r" : "in-l"); window.scrollTo(0, 0); } });
 </script>
 <script>/* 팝업이 열려 있으면 뒤 화면이 같이 스크롤되지 않게 (닫으면 보던 위치 그대로) */
