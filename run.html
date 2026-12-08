@@ -1084,6 +1084,7 @@
   .bae-grid .bae-x { grid-column: 1 / -1; text-align: center; padding: 18px 8px; font-size: 14.5px; font-weight: 700; color: #4a5b6c; line-height: 1.5; }
   .bae-more { display: block; width: 100%; border: 0; border-top: 1px solid #b9c6d3; background: #f5f8fb; font: inherit; font-size: 15px; font-weight: 800; color: #1a56db; padding: 11px; cursor: pointer; }
   .bae-nt { margin: 10px 2px 0; font-size: 13px; color: var(--muted); line-height: 1.6; } .bae-nt b { color: var(--fg); }
+  .bae-nl { margin: 6px 0 0; padding-left: 18px; } .bae-nl li { margin-top: 3px; }
   .bae-grid.open .bae-t:nth-child(n+16) { animation: baeIn .3s ease both; } @keyframes baeIn { from { opacity: 0; transform: translateY(-6px); } }
   @media (prefers-reduced-motion: reduce) { .bae-grid.open .bae-t { animation: none; } }
   .rot-my { margin-top: 4px; display: block; width: 100%; height: 46px; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--bg); color: var(--accent); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
@@ -2481,7 +2482,12 @@ function drawBae() {
   R.slots.forEach(s => { if (inO.has(s.c)) return; const x = (REAL[d] || {})[s.c]; if ((ORD_LATE[d] || []).includes(s.c) || (x && x.part === "지각")) la.push(s.c); else if (x && x.st === "absent") ab.push(s.c); else if (x && (x.st === "leave" || x.st === "rest")) lv.push(s.c); });
   const srt = L => L.sort((a, b) => a - b).join("·"), out = [];
   if (R.home.length) out.push(R.home.join("·") + "조 집대기"); if (lv.length) out.push(srt(lv) + " 휴가"); if (ab.length) out.push(srt(ab) + " 결근"); if (la.length) out.push(srt(la) + " 지각");
-  $("bae-nt").innerHTML = (out.length ? '<b>빠진 차량</b> ' + esc(out.join(" · ")) + '<br>' : '') + (P[d] === null ? '선배차는 ' + (d === n && t ? '오늘' : '전 근무일') + ' 일보가 모두 들어오면 첫 조 뒤에 들어갑니다.<br>' : '') + '휴가·교대가 바뀌면 순번도 바로 바뀝니다.';
+  const pw = d === n && t ? '오늘' : '전 근무일', nts = [];
+  if (P[d] === null) nts.push('<b>선배차가 아직 확정되지 않아 지금 순번에는 선배차가 반영되어 있지 않습니다.</b> ' + pw + ' 일보가 모두 들어와 선배차가 확정되면 첫 조 바로 뒤에 들어가고, 그만큼 뒤 순번이 밀립니다.');
+  else if (P[d] && P[d].length) nts.push('선배차가 확정되어 순번에 반영되었습니다 (첫 조 바로 뒤).');
+  nts.push('휴가·결근·지각 신청, 교대, 집대기에 변동이 있으면 순번이 바뀔 수 있습니다.');
+  if (d !== t) nts.push('내일 순번은 예정이며, 실제 순번은 당일 아침에 다시 확인해 주세요.');
+  $("bae-nt").innerHTML = (out.length ? '<b>빠진 차량</b> ' + esc(out.join(" · ")) : '') + '<ul class="bae-nl">' + nts.map(x => '<li>' + x + '</li>').join("") + '</ul>';
 }
 window.drawBae = drawBae;
 document.addEventListener("click", e => { const b = e.target.closest("#bae-seg [data-bd]"); if (b && !b.disabled) { if (BAE_SEL === b.dataset.bd) return; BAE_SEL = b.dataset.bd; BAE_ALL = false; drawBae(); return; }
