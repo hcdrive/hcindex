@@ -55,8 +55,8 @@
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
-    padding-top: env(safe-area-inset-top);                       /* 아이폰 위쪽 시계·배터리 줄과 겹치지 않게 */
+    padding-bottom: calc(var(--nav-h) + max(env(safe-area-inset-bottom), var(--sab, 0px)));
+    padding-top: max(env(safe-area-inset-top), var(--sat, 0px));                       /* 아이폰 위쪽 시계·배터리 줄과 겹치지 않게 */
     min-height: 100vh;
   }
   .view { display: none; max-width: 640px; margin: 0 auto; padding: 24px 16px 32px; }
@@ -97,7 +97,7 @@
   .vc-box b { display: block; font-size: 20px; margin-bottom: 12px; }
   .vc-box p { margin: 0 0 8px; font-size: 16px; line-height: 1.6; }
   .vc-box .vc-sub { color: var(--muted); font-size: 15px; }
-  .a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom)); z-index: 30; display: flex; align-items: center; gap: 10px;
+  .a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + 12px + max(env(safe-area-inset-bottom), var(--sab, 0px))); z-index: 30; display: flex; align-items: center; gap: 10px;
           background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 10px 10px 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.15); max-width: 520px; margin: 0 auto; }
   .a2hs.hidden { display: none; }
   .install-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
@@ -220,12 +220,12 @@
   .bell-panel { position: fixed; inset: 0; z-index: 45; background: rgba(0,0,0,.45); display: none; }
   .bell-panel.show { display: block; }
   body.bell-open { overflow: hidden; }
-  .bp-box { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+  .bp-box { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; padding-top: max(env(safe-area-inset-top), var(--sat, 0px)); }
   @media (min-width: 680px) { .bp-box { inset: 40px auto 40px 50%; transform: translateX(-50%); width: 480px; border-radius: 18px; overflow: hidden; } }
   .bp-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
   .bp-head b { font-size: 21px; }
   .bp-close { border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 7px 16px; }
-  .bp-list { list-style: none; margin: 0; padding: 8px 12px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; flex: 1; }
+  .bp-list { list-style: none; margin: 0; padding: 8px 12px calc(20px + max(env(safe-area-inset-bottom), var(--sab, 0px))); overflow-y: auto; flex: 1; }
   .bl-item { padding: 14px 12px; border-radius: 14px; margin-bottom: 8px; background: var(--card); cursor: pointer; }
   .bl-item.new { background: var(--accent-bg); }
   .bl-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -247,8 +247,8 @@
   .nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
     display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
-    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
+    height: calc(var(--nav-h) + max(env(safe-area-inset-bottom), var(--sab, 0px)));
+    padding-bottom: max(env(safe-area-inset-bottom), var(--sab, 0px));
     background: var(--bg); border-top: 1px solid var(--line);
   }
   .nav button {
@@ -461,7 +461,7 @@
   .grp-panel { min-height: 70vh; }
   .sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.4); display: flex; align-items: flex-end; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility 0s .34s; }
   .sheet.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s; }
-  .panel { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .34s cubic-bezier(.2,.9,.3,1); }
+  .panel { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 18px 16px calc(20px + max(env(safe-area-inset-bottom), var(--sab, 0px))); transform: translateY(100%); transition: transform .34s cubic-bezier(.2,.9,.3,1); }
   .sheet.show .panel { transform: none; }
   .panel-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; margin-bottom: 14px; }
   .hours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 6px; }
@@ -548,13 +548,13 @@
   .ask-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .ask-btns .btn { height: 52px; font-size: 17px; }
   .warn-red { color: var(--red); font-size: 13px; font-weight: 700; text-align: center; margin: 12px 0 0; line-height: 1.4; }
-  .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); width: calc(100% - 32px); max-width: 480px; background: #323232; color: #fff; padding: 14px 16px; border-radius: 12px; font-size: 15px; line-height: 1.4; z-index: 30; opacity: 0; pointer-events: none; transition: all .25s; }
+  .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px + max(env(safe-area-inset-bottom), var(--sab, 0px))); transform: translate(-50%, 20px); width: calc(100% - 32px); max-width: 480px; background: #323232; color: #fff; padding: 14px 16px; border-radius: 12px; font-size: 15px; line-height: 1.4; z-index: 30; opacity: 0; pointer-events: none; transition: all .25s; }
   .toast.good { background: #137333; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   /* 세 탭 같은 규격: 위 줄(종 · 호수 · 로그아웃) 56px 고정 + 아래 경계 그라데이션 · 제목 28px(위 줄 아래 24px) · 아래 메뉴 64px */
   /* PC: 스크롤 막대가 생겼다 없어져도 화면 폭이 안 바뀌게 자리를 항상 비워 둠 (탭 바꿀 때 종·로그아웃·아래 메뉴가 움찔거리지 않음) */
   html { scrollbar-gutter: stable; }
-  .who { position: fixed; top: 0; left: 0; right: 0; z-index: 12; max-width: 1100px; margin: 0 auto; height: calc(env(safe-area-inset-top) + 56px); padding: env(safe-area-inset-top) 16px 0; box-sizing: border-box; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -24px); }
+  .who { position: fixed; top: 0; left: 0; right: 0; z-index: 12; max-width: 1100px; margin: 0 auto; height: calc(max(env(safe-area-inset-top), var(--sat, 0px)) + 56px); padding: max(env(safe-area-inset-top), var(--sat, 0px)) 16px 0; box-sizing: border-box; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -24px); }
   .who::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; top: 100%; height: 24px; pointer-events: none; background: linear-gradient(to bottom, var(--bg), transparent); }
   .who-r b { font-size: 15px; font-weight: 700; } #who-out { border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; }
   body:has(#who:not(.hidden)) .view:not(.view-run) { padding-top: 80px; }
@@ -569,7 +569,7 @@
   .sort-bar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   @media (prefers-color-scheme: dark) { .sort-bar button.on { color: #0b1220; } }
   html, body { overscroll-behavior-y: contain; } /* 브라우저 자체 당김 새로고침은 끄고 이 화면 것만 씀 */
-  .hptr { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 0; z-index: 13; pointer-events: none; }
+  .hptr { position: fixed; left: 0; right: 0; top: max(env(safe-area-inset-top), var(--sat, 0px)); height: 0; z-index: 13; pointer-events: none; }
   .hptr-ball { position: absolute; left: 50%; top: 0; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--bg); color: var(--accent);
                box-shadow: 0 3px 12px rgba(0,0,0,.18); display: flex; align-items: center; justify-content: center; transform: translateY(-60px); opacity: 0; }
   .hptr-ball svg { width: 24px; height: 24px; }
@@ -577,7 +577,7 @@
   @keyframes hptrSpin { to { transform: rotate(360deg); } }
   .hptr-txt { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 15px; font-weight: 700; color: var(--muted); transform: translateY(-40px); opacity: 0; }
   .hptr.back .hptr-ball, .hptr.back .hptr-txt, .view.back { transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s; }
-  .inapp { position: fixed; left: 10px; right: 10px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); z-index: 300; background: #1f2937; color: #fff; border-radius: 16px; padding: 14px 44px 14px 16px; display: grid; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .inapp { position: fixed; left: 10px; right: 10px; bottom: calc(var(--nav-h) + max(env(safe-area-inset-bottom), var(--sab, 0px)) + 10px); z-index: 300; background: #1f2937; color: #fff; border-radius: 16px; padding: 14px 44px 14px 16px; display: grid; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
   .inapp.hidden { display: none; } .inapp b { font-size: 16px; } .inapp span { font-size: 14px; color: #d1d5db; line-height: 1.5; }
   .inapp button#inapp-go { height: 50px; border: 0; border-radius: 12px; background: #1a56db; color: #fff; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 4px; }
   .inapp .inapp-x { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: none; color: #d1d5db; font-size: 22px; cursor: pointer; }
@@ -874,9 +874,13 @@ async function runFetch() {
 function dayTableAll() { const o = {}; Object.keys(DAY_CACHE).forEach(d => { o[d] = DAY_CACHE[d]; }); if (TODAY_SITES.length) o[kstDay()] = TODAY_SITES; return o; }
 // 상태표시줄·아래 버튼줄 높이: 갤럭시(안드로이드 크롬)는 안쪽 화면(iframe)에 이 값을 0으로 주므로 바깥 화면에서 재서 넘겨 줌
 function safeInsets() { let p = document.getElementById("safe-probe"); if (!p) { p = document.createElement("div"); p.id = "safe-probe"; p.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"; document.body.appendChild(p); }
-  const c = getComputedStyle(p); return { t: parseFloat(c.paddingTop) || 0, b: parseFloat(c.paddingBottom) || 0 }; }
+  const c = getComputedStyle(p); let t = parseFloat(c.paddingTop) || 0, b = parseFloat(c.paddingBottom) || 0;
+  // 일부 갤럭시(안드로이드 15 · 크롬/삼성 인터넷이 오래된 경우): 화면을 상태표시줄·아래 버튼줄 밑까지 깔면서 높이는 0으로 알려 줌
+  //  → 화면 높이가 기기 화면 전체와 같으면(=밑까지 깔린 것) 상태표시줄 28px · 아래 버튼줄 48px 만큼 비켜 그림
+  if (!t && !b && /Android/i.test(navigator.userAgent) && screen.height && Math.abs(screen.height - window.innerHeight) <= 2) { t = 28; b = 48; }
+  const r = document.documentElement.style; r.setProperty("--sat", t + "px"); r.setProperty("--sab", b + "px"); return { t: t, b: b }; }
 function postSafe() { const f = document.getElementById("run-frame"); try { if (f && f.contentWindow) f.contentWindow.postMessage({ safe: safeInsets() }, "*"); } catch (e) {} }
-addEventListener("resize", () => setTimeout(postSafe, 150)); addEventListener("orientationchange", () => setTimeout(postSafe, 300));
+addEventListener("resize", () => setTimeout(() => { safeInsets(); postSafe(); }, 150)); if (document.body) safeInsets(); else addEventListener("DOMContentLoaded", safeInsets); addEventListener("orientationchange", () => setTimeout(postSafe, 300));
 function runBootData() { return Object.assign({}, RUN_DATA, { safe: safeInsets(), me: String(myCar), dayTable: dayTableAll(), siteNames: SITES.map(x => x[0]), siteMeta: SITE_META, appVer: APP_VER, page: RUN_PAGE, who: RUN_WHO && RUN_DATA && RUN_WHO.today === RUN_DATA.today ? RUN_WHO : null }); }
 function runFrame() { const f = document.getElementById("run-frame"), car = String(myCar);
   if (!f.getAttribute("src") || runCar !== car) { runCar = car; f.src = "run.html?v=" + APP_VER; return true; } return false; }
@@ -1171,7 +1175,7 @@ document.getElementById("clear").addEventListener("click", () => { $q.value = ""
 // 구글 시트 Apps Script "웹 앱" 주소를 따옴표 안에 넣으세요.
 // 비워두면 체험 모드(이 폰에만 저장, 실제 신청 안 됨)로 동작합니다.
 const API_URL = (window.HC_CFG && HC_CFG.api) || "https://script.google.com/macros/s/AKfycbzZXwqIROtCoILMCVs2iYsMeL4b1FCZfeXOOL7uGOCILF2Pm5jAONXQBipatNRDR2ubwg/exec";   /* 서버 주소는 hc-config.js 에서 */
-const APP_VER = "20261209c";
+const APP_VER = "20261209d";
 
 const VAC_SEED = [["201", 0, "", ["1/5", "3/27", "6/5", "6/30", "10/8", "10/21"], ["8/26", "8/27", "8/28"]], ["202", 3, "", ["4/2", "9/11", "10/30"], ["8/5", "8/6", "8/7"]], ["203", 1, "", ["1/2", "2/13", "7/31", "9/17", "10/26"], ["7/15", "7/16", "7/20"]], ["204", 0, "", ["1/23", "2/24", "3/5", "4/24", "6/26", "8/18"], ["7/24", "7/27", "7/28"]], ["205", 0, "", ["7/3", "10/16", "10/28"], ["11/5", "11/6", "11/9"]], ["206", 0, "", ["3/13", "5/11", "5/22", "6/17", "6/18", "10/6"], ["8/12", "8/13", "8/14"]], ["207", 0, "", ["1/5", "3/27", "7/3", "8/24", "9/4", "10/28"], ["12/29", "12/30", "12/31"]], ["208", 3, "", ["2/4", "6/22", "8/18"], ["8/10", "8/11", "8/12"]], ["209", 1, "", ["2/20", "3/26", "4/21", "5/19", "6/2"], ["3/4", "3/5", "3/6"]], ["210", 3, "", ["6/23", "9/1", "11/3"], ["8/10", "8/11", "8/12"]], ["211", 1, "", ["4/30", "7/10", "8/6", "9/18", "10/19"], ["11/16", "11/17", "11/18"]], ["212", 0, "", ["4/15", "5/7", "5/8", "5/26", "8/14", "10/12"], []], ["213", 2, "", ["7/8", "8/21"], []], ["214", 2, "", ["3/10", "5/19", "8/31", "10/19"], ["8/7", "8/10", "8/11"]], ["215", 2, "", ["2/6", "3/31", "4/22", "9/1"], ["8/5", "8/6", "8/7"]], ["216", 2, "", ["4/3", "5/19", "6/19", "9/11"], ["8/4", "8/5", "8/6"]], ["217", 0, "", ["2/3", "3/23", "4/1", "8/25", "10/30", "11/3"], ["8/3", "8/4", "8/5"]], ["218", 0, "", ["8/18", "10/12", "10/16"], ["10/6", "10/7", "10/8"]], ["219", 2, "", ["5/15", "5/19", "9/4", "11/6"], ["8/7", "8/10", "8/11"]], ["220", 0, "", ["1/29", "2/5", "3/4", "3/9", "3/26", "6/17"], ["10/14", "10/15", "10/16"]], ["221", 2, "", ["4/16", "6/24", "8/21", "10/23"], ["9/9", "9/10", "9/11"]], ["222", 0, "", ["5/26", "5/27", "5/28", "7/3", "7/30", "10/29"], []], ["223", 2, "", ["4/10", "4/13", "9/21", "9/22"], ["10/30", "11/2", "11/3"]], ["224", 0, "", ["1/6", "2/4", "2/5", "2/6", "3/30", "3/31"], ["7/2", "7/3", "7/6"]], ["225", 2, "", ["5/6", "5/7", "5/8", "8/18"], ["8/19", "8/20", "8/21"]], ["226", 0, "", ["1/9", "1/27", "2/12", "2/13", "2/20", "5/12"], ["6/2", "8/4", "10/28"]], ["227", 0, "", ["1/26", "4/16", "6/2", "6/4", "7/27", "8/10"], ["9/16", "9/17", "9/18"]], ["228", 1, "", ["3/16", "3/17", "3/26", "4/13", "8/21"], ["9/21", "9/22", "9/23"]], ["229", 2, "", ["4/13", "7/16", "10/22", "10/23"], ["7/13", "7/14", "7/15"]], ["230", 0, "", ["3/11", "4/22", "6/24", "7/1", "10/15", "10/21"], []], ["231", 2, "", ["1/14", "11/16", "11/17", "11/18"], ["8/3", "8/4", "8/5"]], ["232", 5, "", ["5/12"], ["10/30", "11/2", "11/3"]], ["233", 2, "", ["3/5", "5/12", "8/27", "9/7"], []], ["234", 0, "", ["1/8", "2/27", "4/16", "5/13", "5/22", "10/12"], []], ["235", 4, "", ["4/17", "9/7"], ["7/29", "7/30", "7/31"]], ["236", 1, "", ["5/12", "6/2", "7/14", "8/13", "9/9"], ["9/4", "9/7", "9/8"]], ["237", 2, "", ["6/23", "7/23", "9/16", "9/17"], ["8/5", "8/6", "8/7"]], ["238", 0, "", ["1/12", "3/3", "3/4", "5/22", "5/26", "7/22"], ["8/3", "8/4", "8/5"]], ["239", 2, "", ["5/21", "5/22", "10/1"], ["7/20", "7/21", "7/22"]], ["240", 1, "", ["2/23", "4/10", "5/8", "6/5", "7/8"], ["6/1", "6/2", "6/4"]], ["241", 0, "", ["2/12", "3/16", "5/15", "6/26", "11/17", "11/18"], ["8/5", "8/6", "8/7"]], ["242", 3, "", ["3/24", "8/24", "10/23"], ["10/6", "10/7", "10/8"]], ["243", 0, "", ["4/10", "5/4", "5/27", "6/26", "10/8", "11/6"], ["5/6", "5/7", "5/8"]], ["244", 2, "", ["1/30", "3/18", "9/10", "9/11"], ["7/29", "7/30", "7/31"]], ["245", 2, "", ["2/3", "5/14", "7/23", "8/27"], ["10/6", "10/7", "10/8"]], ["246", 0, "", ["3/25", "4/16", "5/18", "5/19", "5/21", "9/22"], ["7/23", "7/24", "7/27"]], ["247", 2, "", ["3/12", "4/21", "10/2", "10/26"], ["8/12", "8/13", "8/14"]], ["248", 0, "", ["1/5", "5/21", "7/13", "8/13", "8/14", "9/21"], ["8/10", "8/11", "8/12"]], ["249", 0, "", ["1/29", "3/24", "4/3", "4/16", "9/15", "9/16"], ["8/5", "8/6", "8/7"]], ["250", 0, "", ["4/8", "7/10", "7/13", "8/13", "9/2", "10/21"], []], ["251", 2, "", ["2/19", "2/20", "7/9", "8/21"], ["6/5", "6/8", "6/9"]], ["252", 0, "", ["5/7", "5/18", "6/17", "6/26", "7/1", "10/23"], []], ["253", 2, "", ["1/29", "3/20", "6/30", "11/2"], ["2/11", "2/12", "2/13"]], ["254", 1, "", ["2/23", "6/22", "8/13", "8/18", "9/14"], ["7/2", "7/3", "7/6"]], ["255", 2, "", ["3/6", "5/26", "7/3", "11/9"], ["8/12", "8/13", "8/14"]], ["256", 4, "", ["7/10", "9/4"], []], ["257", 3, "", ["2/20", "5/11", "9/11"], ["8/5", "8/6", "8/7"]], ["258", 4, "", ["2/23", "6/18"], ["8/3", "8/4", "8/5"]], ["259", 3, "1", ["2/24", "4/23", "10/26"], ["7/29", "7/30", "7/31"]], ["260", 0, "", ["1/9", "3/17", "3/18", "4/17", "4/27", "4/28"], ["9/30", "10/1", "10/2"]]];
 // 시안 자료: 현장 목록(운행거리 목록) · 11/2 물량표(집계표) · 10월 일보의 조퇴·지각·결근·특별휴가
