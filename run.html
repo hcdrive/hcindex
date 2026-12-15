@@ -3548,5 +3548,12 @@ addEventListener("message", e => { const m = e.data || {}; if (m.bellN !== undef
   if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
 })();
 </script>
+<script>/* 아이폰: 키보드를 닫은 뒤 아래 메뉴가 화면 중간에 떠 있는 문제 → 키보드가 닫히면 화면 위치를 다시 잡음 */
+(function () { if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return; let last = window.visualViewport ? visualViewport.height : innerHeight, tm = 0;
+  function fix() { clearTimeout(tm); tm = setTimeout(function () { const y = window.scrollY; window.scrollTo(window.scrollX, y + 1); window.scrollTo(window.scrollX, y);
+    document.querySelectorAll("body > .nav, .nav").forEach(function (n) { n.style.transform = "translateZ(0)"; void n.offsetHeight; n.style.transform = ""; }); }, 120); }
+  document.addEventListener("focusout", function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { fix(); setTimeout(fix, 450); } });
+  if (window.visualViewport) visualViewport.addEventListener("resize", function () { const h = visualViewport.height; if (h > last + 80) { fix(); setTimeout(fix, 450); } last = h; }); })();
+</script>
 </body>
 </html>
