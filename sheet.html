@@ -242,6 +242,12 @@ i.why.w-mh { background: #e8eaf6; color: #3949ab; } i.why.w-sum { background: #f
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="hc-config.js"></script><script src="hc-live.js"></script>
+<style>.sht-f{display:flex;flex-wrap:wrap;gap:8px}.sht-f select,.sht-f input{height:42px;font-size:16px}.sht-f input{width:90px;border:1.5px solid var(--line,#e3e6ec);border-radius:10px;padding:0 10px;font:inherit;font-size:16px;font-weight:800;background:var(--card,#fff);color:inherit}
+.sht-t{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px}.sht-t th{position:sticky;top:0;background:var(--card,#fff);text-align:left;font-size:12.5px;color:var(--muted,#777);font-weight:800;padding:6px 6px;border-bottom:1.5px solid var(--line,#e3e6ec)}
+.sht-t td{padding:7px 6px;border-bottom:1px solid var(--line,#eef0f3);vertical-align:top}.sht-t td.sn{color:var(--muted,#999);font-size:12.5px;width:30px}.sht-t td.stm{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;width:54px}
+.sht-t td.scr button{border:0;background:none;padding:0;font:inherit;font-size:16px;font-weight:900;color:var(--accent,#1a56db);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.sht-t td.scr small{display:block;font-size:11.5px;color:var(--muted,#888);font-weight:700}
+.sht-t td.sst{line-height:1.4;word-break:keep-all}.sht-t td.sq{text-align:right;white-space:nowrap;font-weight:800}.sht-t tr.hr td{background:var(--bg,#f4f6f9);font-weight:900;font-size:13px;color:var(--muted,#555);padding:5px 8px}
+.sht-t tr.ft td.stm{color:#b45309}</style>
 <style>.odd-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.odd-l button{display:grid;grid-template-columns:auto auto 1fr;gap:4px 8px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line,#e3e6ec);border-radius:12px;background:#fff;font:inherit;cursor:pointer;align-items:center}
 .odd-l b{font-size:17px}.odd-l em{font-style:normal;color:var(--muted,#777);font-size:13px;font-weight:700;justify-self:end}.odd-m{grid-column:1/-1;font-size:14.5px;line-height:1.45}.odd-l small{grid-column:1/-1;color:var(--muted,#888);font-size:12.5px}
 .odd-k{font-size:12.5px;font-weight:900;padding:2px 8px;border-radius:7px}.odd-k.late{background:#fff1e0;color:#b45309}.odd-k.early{background:#fde8e8;color:#b42318}.odd-k.gap{background:#eef2ff;color:#3730a3}</style>
@@ -341,6 +347,11 @@ i.why.w-mh { background: #e8eaf6; color: #3949ab; } i.why.w-sum { background: #f
   <div class="acts"><button type="button" class="btn" data-close="tux">닫기</button></div></div>
   <div id="tux-pv" hidden><div id="tux-b"></div><label class="kfx-nt"><input type="checkbox" id="tux-ntf">고친 차량 기사님께 알림 보내기</label>
   <div class="acts"><button type="button" class="btn" id="tux-back">다른 파일 올리기</button><button type="button" class="btn pri" id="tux-ok">반영하기</button></div></div></div></div>
+<div class="sheet" id="sht"><div class="box kfx-box"><h3>출하기록 시간순</h3>
+  <p class="note" style="margin-top:0">관리팀 출하기록을 그날 <b>출하 시간 순서대로</b> 봅니다. 조나 호수로 좁혀 볼 수 있고, 호수를 누르면 그날 기록 창이 열립니다.</p>
+  <div class="fux-row sht-f"><label class="fux-lb">날짜<select id="sht-d"></select></label><label class="fux-lb">조<select id="sht-g"><option value="">전체</option><option value="1">1조</option><option value="2">2조</option><option value="3">3조</option><option value="4">4조</option><option value="5">5조</option><option value="6">6조</option></select></label><label class="fux-lb">호수 <input type="text" id="sht-c" inputmode="numeric" maxlength="3" placeholder="전체" enterkeyhint="search"></label></div>
+  <div id="sht-b"></div>
+  <div class="acts"><button type="button" class="btn" data-close="sht">닫기</button></div></div></div>
 <div class="sheet" id="odd"><div class="box kfx-box"><h3>출하기록 이상 차량</h3>
   <p class="note" style="margin-top:0">관리팀 출하기록을 같은 날 다른 차량과 비교해 <b>확인이 필요해 보이는 차량</b>만 모읍니다. 의심 목록일 뿐이니 (배차 순번·장거리·현장 대기 등 정상인 경우도 있음) 보고 판단해 주세요. 지각·조퇴 신청, 퇴근조, 0회 퇴근, 휴가·결근 차량은 뺍니다.</p>
   <div class="fux-row"><label class="fux-lb">날짜<select id="odd-d"></select></label></div>
@@ -876,9 +887,24 @@ function oddDraw() { const d = $("odd-d").value; if (!d) { $("odd-b").innerHTML 
     (B.out.length ? '<ul class="odd-l">' + B.out.map(o => '<li><button type="button" data-oddcar="' + o.c + '"><span class="odd-k ' + o.k + '">' + o.t + '</span><b>' + o.c + '호</b><em>' + esc(o.inp) + '</em><span class="odd-m">' + o.msg + '</span><small>출하 ' + o.tl + '</small></button></li>').join("") + '</ul>'
       : '<div class="fux-ok-list">' + md(d) + ' 출하기록에서 확인이 필요해 보이는 차량이 없습니다 (' + B.n + '대 비교).</div>') +
     '<p class="note">기준: 늦은 출근 = 같은 조 첫 출하 가운데 값보다 ' + ODD_LATE + '분 넘게 늦음 · 일찍 빠짐 = 그날 차량 3/4보다 ' + ODD_EARLY + '분 넘게 일찍 끝남 · 차량을 누르면 그날 기록 창이 열립니다.</p>'; }
+// ===== 출하기록 시간순 (관리팀 출하기록 그날 전체를 출하 시간 순서대로 · 조·호수로 좁혀 보기) =====
+function shtOpen() { const ds = oddDates(); $("sht-d").innerHTML = ds.length ? ds.map(d => '<option value="' + d + '">' + md(d) + '</option>').join("") : '<option value="">올린 출하기록 없음</option>'; $("sht-g").value = ""; $("sht-c").value = ""; shtDraw(); showSheet("sht"); }
+function shtDraw() { const d = $("sht-d").value; if (!d || !SHIP_D[d]) { $("sht-b").innerHTML = '<div class="fux-ok-list">올린 관리팀 출하기록이 없습니다. 운행 기록표 [출하 기록]에서 먼저 올려 주세요.</div>'; return; }
+  const g = +$("sht-g").value || 0, q = $("sht-c").value.replace(/\D/g, ""), tk = t => String(t || "").replace(/\D/g, "").padStart(4, "0"), hm = t => tk(t).slice(0, 2) + ":" + tk(t).slice(2, 4);
+  const all = (SHIP_D[d].rows || []).map((x, i) => ({ c: String(x[0]), t: tk(x[4]), s: String(x[3] || "").replace(/\s+/g, " "), n: +x[5] || 0, v: +x[6] || 0, i })).filter(x => x.c && x.t !== "0000").sort((a, b) => a.t.localeCompare(b.t) || a.c - b.c || a.i - b.i);
+  const first = {}; all.forEach(x => { if (!(x.c in first)) first[x.c] = x.i; });
+  const L = all.filter(x => (!g || groupOf(x.c) === g) && (!q || x.c.indexOf(q) === 0));
+  const cars = new Set(L.map(x => x.c)), sumN = L.reduce((a, x) => a + x.n, 0), sumV = L.reduce((a, x) => a + x.v, 0);
+  let hr = "", rows = "", k = 0;
+  L.forEach(x => { const h = x.t.slice(0, 2); if (h !== hr) { hr = h; const cnt = L.filter(y => y.t.slice(0, 2) === h).length; rows += '<tr class="hr"><td colspan="5">' + (+h) + '시 · ' + cnt + '건</td></tr>'; }
+    k++; rows += '<tr' + (first[x.c] === x.i ? ' class="ft"' : '') + '><td class="sn">' + k + '</td><td class="stm">' + hm(x.t) + '</td><td class="scr"><button type="button" data-oddcar="' + x.c + '" data-shtd="' + d + '">' + x.c + '</button><small>' + (groupOf(x.c) || "") + '조' + (first[x.c] === x.i ? ' · 첫 출하' : '') + '</small></td><td class="sst">' + esc(x.s) + '</td><td class="sq">' + x.n + '회' + (x.v ? '<br><small>' + x.v + '㎥</small>' : '') + '</td></tr>'; });
+  $("sht-b").innerHTML = '<div class="sh-sum"><div class="ok"><small>출하</small><b>' + L.length + '</b>건</div><div class="ok"><small>차량</small><b>' + cars.size + '</b>대</div><div class="ok"><small>처음 · 마지막</small><b style="font-size:18px">' + (L.length ? hm(L[0].t) + ' · ' + hm(L[L.length - 1].t) : '-') + '</b></div></div>' +
+    (L.length ? '<table class="sht-t"><thead><tr><th>#</th><th>시간</th><th>호수</th><th>현장</th><th style="text-align:right">회 · ㎥</th></tr></thead><tbody>' + rows + '</tbody></table>' + '<p class="note">합계 ' + sumN + '회' + (sumV ? ' · ' + sumV + '㎥' : '') + ' · 주황 시간 = 그 차량의 그날 첫 출하</p>' : '<div class="fux-ok-list">조건에 맞는 출하가 없습니다.</div>'); }
+document.addEventListener("change", e => { if (e.target.id === "sht-d" || e.target.id === "sht-g") shtDraw(); });
+document.addEventListener("input", e => { if (e.target.id === "sht-c") shtDraw(); });
 function oddOpen() { const ds = oddDates(); $("odd-d").innerHTML = ds.length ? ds.map(d => '<option value="' + d + '">' + md(d) + '</option>').join("") : '<option value="">올린 출하기록 없음</option>'; oddDraw(); showSheet("odd"); }
 document.addEventListener("change", e => { if (e.target.id === "odd-d") oddDraw(); });
-document.addEventListener("click", e => { const b = e.target.closest("[data-oddcar]"); if (!b) return; const d = $("odd-d").value; try { parent.postMessage({ sheetCar: b.dataset.oddcar, date: d }, "*"); } catch (x) {} });
+document.addEventListener("click", e => { const b = e.target.closest("[data-oddcar]"); if (!b) return; const d = b.dataset.shtd || $("odd-d").value; try { parent.postMessage({ sheetCar: b.dataset.oddcar, date: d }, "*"); } catch (x) {} });
 function tuxOpen() { $("tux-msg").textContent = ""; $("tux-in").hidden = false; $("tux-pv").hidden = true; TUX = null;
   $("tux-s").innerHTML = '<option value="">파일에서 찾기</option>' + TUN_SITES.map(t => '<option value="' + esc(t[2] || t[0]) + '">' + esc(t[2] || t[0]) + '</option>').join(""); showSheet("tux"); }
 function fuxOpen() { $("fux-msg").textContent = ""; $("fux-in").hidden = false; $("fux-pv").hidden = true; FUX = null; if (!$("fux-m").value) $("fux-m").value = TODAY.slice(0, 7); showSheet("fux"); }
@@ -1170,7 +1196,7 @@ function resync(S) { const before = planOf(TODAY); applySync(S); calcAll(); DIST
   if ($("rd").classList.contains("show") && !$("rd").classList.contains("closing") && RD) openRec(RD.c, RD.k);
   const L = diffPlan(before, planOf(TODAY), TODAY, CHG_AT[TODAY]);
   if (L.length && D === TODAY) showChg("지금 들어온 오늘 신청 " + L.length + "건", "오늘 " + mdL(TODAY) + " 근무 중에 새로 들어온 결근·조퇴·지각입니다. 화면에 바로 반영했습니다.", L); }
-return { resync, today: () => TODAY, xopen: k => { ["fux", "tux", "kfx", "odd"].forEach(id => { if (id !== k && $(id).classList.contains("show")) hideSheet(id); }); if (k === "fux") fuxOpen(); else if (k === "tux") tuxOpen(); else if (k === "odd") oddOpen(); } };
+return { resync, today: () => TODAY, xopen: k => { if (k === "sht") { ["fux", "tux", "kfx", "odd"].forEach(id => { if ($(id).classList.contains("show")) hideSheet(id); }); return shtOpen(); } ["fux", "tux", "kfx", "odd", "sht"].forEach(id => { if (id !== k && $(id).classList.contains("show")) hideSheet(id); }); if (k === "fux") fuxOpen(); else if (k === "tux") tuxOpen(); else if (k === "odd") oddOpen(); } };
 }
 </script>
 <script>// ===== 관리자 페이지(admin.html) 안의 프레임: ready → boot(D) → data(D) · api(action, p) → apiResult =====
