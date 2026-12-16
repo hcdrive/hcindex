@@ -397,7 +397,7 @@ const isWork = d => !isOff(d) || (WEEKEND[d] || []).length > 0;
 let DAYS, NEXT;
 function calcDays() { DAYS = []; for (let x = REC_START; x <= TODAY; x = addDay(x, 1)) if (isWork(x)) DAYS.push(x); let x = addDay(TODAY, 1); while (!isWork(x)) x = addDay(x, 1); NEXT = x; }
 // 서버 자료 (officeSync)
-let ORD = {}, ORD_LATE = {}, REAL = {}, REAL_SITES = {}, CARRY = {}, LEAVE_SEED = {}, LEAVE_TIME = {}, CHG_AT = {}, SPECIAL_WHY = {}, DUTY = {}, EDITS = {}, CHK = {}, TUN = {}, PRI_EX = {}, SHIP_D = {}, VAC = {};
+let ORD = {}, ORD_LATE = {}, ORD_JOD = {}, REAL = {}, REAL_SITES = {}, CARRY = {}, LEAVE_SEED = {}, LEAVE_TIME = {}, CHG_AT = {}, SPECIAL_WHY = {}, DUTY = {}, EDITS = {}, CHK = {}, TUN = {}, PRI_EX = {}, SHIP_D = {}, VAC = {};
 let SITE_LIST = [], SITE_MEMO = {}, SITE_TAB_ON = true, ACCT_EDIT_ON = true, DEVICES = [], TUN_SITES = [];
 const isReal = d => !!REAL[d];
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString("ko-KR");
@@ -435,7 +435,7 @@ function applySync(S) {
   HOLI = Object.assign({}, S.holidayNames || {}); (S.holidays || []).forEach(d => { if (!HOLI[d]) HOLI[d] = "공휴일"; });
   WEEKEND = S.weekendWork || {}; DUTY = S.duty || {}; SPECIAL_WHY = JSON.parse(JSON.stringify(S.special || {}));
   REAL = S.real || {}; REAL_SITES = S.sites || {}; CARRY = S.carry || {};
-  EDITS = convEdits(S.edits); CHK = S.chk || {}; TUN = S.tun || {}; PRI_EX = S.priEx || {}; VAC = S.vac || {}; ORD = JSON.parse(JSON.stringify(S.ord || {})); ORD_LATE = S.late || {};
+  EDITS = convEdits(S.edits); CHK = S.chk || {}; TUN = S.tun || {}; PRI_EX = S.priEx || {}; VAC = S.vac || {}; ORD = JSON.parse(JSON.stringify(S.ord || {})); ORD_LATE = S.late || {}; ORD_JOD = S.jo || {};
   Object.keys(SHIP_D).forEach(k => delete SHIP_D[k]); Object.keys(S.ship || {}).forEach(d => { let v = S.ship[d]; if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = null; } } if (v && Array.isArray(v.rows)) SHIP_D[d] = v; });
   SITE_LIST = (S.sites2 || []).map(r => [String(r[0]), r[1]]); SITE_MEMO = {}; Object.keys(S.siteMeta || {}).forEach(n => { if (S.siteMeta[n] && S.siteMeta[n].m) SITE_MEMO[n] = S.siteMeta[n].m; });
   SITE_TAB_ON = S.siteTab !== 0; ACCT_EDIT_ON = S.acctEdit !== 0; DEVICES = S.devices || []; TUN_SITES = (S.rates && S.rates.tunnel) || [];
@@ -715,7 +715,7 @@ function ordInput(pd) {
     skip: (c, d) => { if ((ORD_LATE[d] || []).includes(c)) return true; const r = rec(c, d); return r.st === "leave" || r.st === "absent" || r.st === "rest" || r.part === "지각"; },
     excluded: (c, d) => (fix.includes(c) && !(inc[d] || []).includes(c)) || (ex[d] || []).includes(c),
     loaded: (c, d) => { const n = ordShipN(c, d); if (n !== null) return n; const x = (REAL[d] || {})[c]; if (!x) return null; return x.st === "work" ? +x.real || 0 : 0; },
-    pri: d => pd && pd.d === d ? pd.L : null };
+    pri: d => pd && pd.d === d ? pd.L : null, jo: d => (HC_ORD.joPicks ? HC_ORD.joPicks(ORD_JOD, CARS) : {})[d] || [] };
 }
 const dl2 = d => (+d.slice(5, 7)) + "/" + (+d.slice(8)) + "(" + W[wd(d)] + ")";
 function drawOrd() {
@@ -737,7 +737,7 @@ function drawOrd() {
   R.slots.forEach(s => { if (inO.has(s.c)) return; const r = rec(s.c, D); if ((ORD_LATE[D] || []).includes(s.c) || r.part === "지각") outs.la.push(s.c); else if (r.st === "absent") outs.ab.push(s.c); else if (r.st === "leave" || r.st === "rest") outs.lv.push(s.c); else outs.ex.push(s.c); });
   const sw = ((DUTY[D] || {}).sw || []), pri = R.order.filter(o => o.pri).map(o => o.c);
   const ln = (k, L) => '<div><b>' + k + '</b><span>' + (L.length ? L.sort((a, b) => a - b).join(" · ") : '<span class="od-none">없음</span>') + '</span></div>';
-  $("od-out").innerHTML = ln("휴가", outs.lv) + ln("결근", outs.ab) + ln("지각", outs.la) + ln("제외", outs.ex) +
+  $("od-out").innerHTML = (R.jo && R.jo.length ? '<div><b>조출</b><span>' + R.jo.join(" · ") + ' <span class="od-none">(맨 앞 1~' + R.jo.length + '번)</span></span></div>' : '') + ln("휴가", outs.lv) + ln("결근", outs.ab) + ln("지각", outs.la) + ln("제외", outs.ex) +
     '<div><b>선배차</b><span>' + (ORD_PRI && ORD_PRI.L === null ? '<span class="od-none">아직 정해지지 않음 (일보가 모두 들어오면 들어감)</span>' : pri.length ? pri.join(" · ") + ' <span class="od-none">(첫 조 뒤)</span>' : '<span class="od-none">첫 조 밖 선배차 없음</span>') + '</span></div>' +
     (sw.length ? '<div><b>교대</b><span>' + sw.map(x => x[0] + ' ↔ ' + x[1] + ' (' + (x[2] === "home" ? "집대기" : "퇴근") + ')').join(" · ") + '</span></div>' : '');
   $("od-copy").hidden = !R.order.length;

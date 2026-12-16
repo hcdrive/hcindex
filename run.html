@@ -2460,7 +2460,8 @@ function ordPri(tgt) { if (isOff(tgt)) return []; const L0 = workDays().filter(x
 function ordInput(P) { return { anchor: ORD.anchor, first: ORD.first || {}, groupOf: c => groupOf(c), groupCars: ordGroupCars, isWork: d => !isOff(d), duty: d => DUTY[d], skip: ordSkip,
   excluded: (c, d) => (ORD_FIX.includes(c) && !((ORD.inc || {})[d] || []).includes(c)) || ((ORD.ex || {})[d] || []).includes(c),
   loaded: (c, d) => { const n = ordShipN(c, d); if (n !== null) return n; const x = (REAL[d] || {})[c]; if (!x || x.st === "pending") return null; return x.st === "work" ? +x.real || 0 : 0; },
-  pri: d => P[d] === undefined ? [] : P[d] }; }
+  pri: d => P[d] === undefined ? [] : P[d], jo: d => ORD_JO()[d] || [] }; }
+let ORD_JO_C = null; const ORD_JO = () => ORD_JO_C || (ORD_JO_C = window.HC_ORD && HC_ORD.joPicks ? HC_ORD.joPicks(D.jo, CARS_ALL) : {});   // 확정된 조출 명단 → 출하순번 맨 앞
 let BAE_SEL = "", BAE_ALL = false;
 function drawBae() {
   if (!window.HC_ORD) { $("bae-grid").innerHTML = '<div class="bae-x">출하순번을 불러오지 못했습니다. 아래로 당겨 새로고침해 주세요.</div>'; return; }
@@ -2491,6 +2492,7 @@ function drawBae() {
   if (P[d] === null) nts.push('<b>선배차가 아직 확정되지 않아 지금 순번에는 선배차가 반영되어 있지 않습니다.</b> ' + pw + ' 일보가 모두 들어와 선배차가 확정되면 첫 조 바로 뒤에 들어가고, 그만큼 뒤 순번이 밀립니다.');
   else if (O.some(o => o.pr)) nts.push('선배차가 확정되어 순번에 반영되었습니다 (첫 조 바로 뒤) · <b style="color:#d92d20">빨간 숫자</b>가 선배차입니다.');
   nts.push('휴가·결근·지각 신청, 교대, 집대기에 변동이 있으면 순번이 바뀔 수 있습니다.');
+  if (R.jo && R.jo.length) nts.push('1~' + R.jo.length + '번은 조출 차량입니다 (조출 명단 순서).');
   if (d !== t) nts.push('내일 순번은 예정이며, 실제 순번은 당일 아침에 다시 확인해 주세요.');
   $("bae-nt").innerHTML = (out.length ? '<b>빠진 차량</b> ' + esc(out.join(" · ")) : '') + '<ul class="bae-nl">' + nts.map(x => '<li>' + x + '</li>').join("") + '</ul>';
 }
