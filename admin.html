@@ -4759,14 +4759,14 @@ const sfMark = k => { try { localStorage.setItem(k, "1"); } catch (e) {} };
 const sfLab = d => { const W = "일월화수목금토", x = new Date(d + "T00:00:00"); return (+d.slice(5, 7)) + "월 " + (+d.slice(8)) + "일 (" + W[x.getDay()] + ")"; };
 async function sfCheck(D) { if (SF || document.querySelector(".sheet.show")) return; const today = D.today || TODAY; if (!today) return;
   const lim = new Date(today + "T00:00:00"); lim.setDate(lim.getDate() - 10); const from = lim.getFullYear() + "-" + String(lim.getMonth() + 1).padStart(2, "0") + "-" + String(lim.getDate()).padStart(2, "0");
-  const ds = Object.keys(D.ship || {}).filter(d => d < today && d >= from).sort().reverse();
+  const ds = Object.keys(D.ship || {}).filter(d => d < today && d >= from).sort().reverse();   // 저절로 묻는 창은 지난 날만 (당일은 기사님들이 아직 입력 중) · 당일은 [미입력 채우기]로 직접
   for (const d of ds) { let v = D.ship[d]; if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = null; } } if (!v || v.by !== "관리팀") continue;
     const k = sfKey(d, v.at); if (sfSeen(k) || (SF_SNOOZE[k] || 0) > Date.now()) continue;
     const r = await call("adminShipFill", { date: d, dry: 1 }); if (!r || !r.ok) continue;
     if (!r.cand.length) { sfMark(k); continue; }
     if (SF || document.querySelector(".sheet.show")) return;
     return sfOpen(r, true); } }
-async function sfOpenDate(d) { if (TODAY && d >= TODAY) return toast(sfLab(d) + "은 아직 지나지 않은 날이라 채울 수 없습니다. 다음 날부터 할 수 있습니다.");
+async function sfOpenDate(d) { if (TODAY && d > TODAY) return toast(sfLab(d) + "은 아직 오지 않은 날이라 채울 수 없습니다.");
   const r = await call("adminShipFill", { date: d, dry: 1 }); if (!r || !r.ok) return toast(r && r.msg ? r.msg : "출하기록을 확인하지 못했습니다.");
   if (!r.cand.length) return toast(sfLab(d) + " 일보 미입력·휴가 차량 중 출하기록에 회전수가 있는 차량이 없습니다. 회전수가 다른 차량은 기사님이 이미 입력한 것이라, 표에서 그 차량을 눌러 직접 고쳐 주세요."); sfOpen(r, false); }
 // 운행 기록표 [출하 기록]의 [회전수 다름] 칸을 누르면 바로 묻기

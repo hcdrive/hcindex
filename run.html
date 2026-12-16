@@ -2275,17 +2275,18 @@ document.addEventListener("click", e => {
 //  건너뛴 차량은 다음 조출 때 맨 앞에서 먼저 들어감
 const JO_OFF = (D.jo || {}).off || {};   // 날짜별 빠진 차량·사유 (서버 jo.off)
 const JO_EV = ((D.jo || {}).ev || []).slice().sort((a, b) => String(a.d).localeCompare(String(b.d)));   // 조출 기록 [{d, n, ex}] (서버 jo.ev)
-function joPlan(st, n, off, ex) {
-  const picked = [], skip = [], owe = [], why = c => off[c] || (ex.includes(c) ? "관리자 제외" : "");
-  st.owe.forEach(o => { if (picked.length < n && !why(o.c)) picked.push({ c: o.c, owe: o.why }); else owe.push(why(o.c) ? { c: o.c, why: why(o.c) } : o); });
+const JO_FIX = ((D.jo || {}).fix || []).map(String);   // 관리자 매일 제외 (집행부 등 · 기사 화면에는 따로 표시 안 함)
+function joPlan(st, n, off, ex, fx) {
+  const picked = [], skip = [], owe = [], why = c => off[c] || (ex.includes(c) ? "관리자 제외" : ""); fx = fx || [];
+  st.owe.forEach(o => { if (fx.includes(o.c)) owe.push(o); else if (picked.length < n && !why(o.c)) picked.push({ c: o.c, owe: o.why }); else owe.push(why(o.c) ? { c: o.c, why: why(o.c) } : o); });
   let p = st.ptr, g = 0;
   const N = CARS_ALL.length;
-  while (picked.length < n && g++ < N) { const c = CARS_ALL[p % N]; p++; if (picked.some(x => x.c === c) || owe.some(x => x.c === c)) continue;
+  while (picked.length < n && g++ < N) { const c = CARS_ALL[p % N]; p++; if (fx.includes(c) || picked.some(x => x.c === c) || owe.some(x => x.c === c)) continue;
     if (why(c)) { skip.push({ c, why: why(c) }); owe.push({ c, why: why(c) }); } else picked.push({ c }); }
   return { picked, skip, st: { ptr: p % N, owe } };
 }
-function joReplay() { let st = { ptr: 0, owe: [] }; const out = []; JO_EV.forEach(e => { const r = joPlan(st, e.n, JO_OFF[e.d] || {}, e.ex); out.push(Object.assign({}, e, r)); st = r.st; }); return { st, out }; }
-function joQueue(st) { const q = st.owe.map(o => ({ c: o.c, owe: o.why })); const N = CARS_ALL.length; for (let i = 0; q.length < N && i < N; i++) { const c = CARS_ALL[(st.ptr + i) % N]; if (!q.some(x => x.c === c)) q.push({ c }); } return q; }
+function joReplay() { let st = { ptr: 0, owe: [] }; const out = []; JO_EV.forEach(e => { const r = joPlan(st, e.n, JO_OFF[e.d] || {}, e.ex, e.fx); out.push(Object.assign({}, e, r)); st = r.st; }); return { st, out }; }
+function joQueue(st) { const q = st.owe.filter(o => !JO_FIX.includes(o.c)).map(o => ({ c: o.c, owe: o.why })); const N = CARS_ALL.length; for (let i = 0; q.length < N && i < N; i++) { const c = CARS_ALL[(st.ptr + i) % N]; if (!JO_FIX.includes(c) && !q.some(x => x.c === c)) q.push({ c }); } return q; }
 // ---------- 터널 (리프트) 기록: 서버 tun (차량별 ["YYYY-MM-DD 현장", …] · 기사 입력 → 관리자 확인) ----------
 const TUN = D.tun || {};
 const tunTot = c => (TUN[c] || []).length;
@@ -2304,7 +2305,7 @@ function openJo() {
   const q = joQueue(st), pos = q.findIndex(x => x.c === ME) + 1, mine = out.filter(e => e.picked.some(x => x.c === ME) && e.d <= TODAY), skipped = out.filter(e => e.skip.some(x => x.c === ME));
   $("jt-top").hidden = true; $("jt-s").textContent = "관리자가 정하는 순번"; $("jt-t").textContent = "조출 순번";
   $("jt-body").innerHTML = (next ? '<div class="jt-me ok"><small>조출 확정</small><b>' + md(next.d) + '</b><span>8시 이전 상차 · ' + next.picked.map(x => x.c).join(" · ") + '</span></div>' :
-      '<div class="jt-me"><small>다음 조출 때 내 순서</small><b>' + pos + '<em>번째</em></b><span>조출이 ' + pos + '대 이상 필요하면 내 차례입니다.</span></div>') +
+       (pos ? '<div class="jt-me"><small>다음 조출 때 내 순서</small><b>' + pos + '<em>번째</em></b><span>조출이 ' + pos + '대 이상 필요하면 내 차례입니다.</span></div>' : '<div class="jt-me"><small>다음 조출 때 내 순서</small><b style="font-size:24px">순번 없음</b><span>지금은 조출 순번에 들어 있지 않습니다.</span></div>')) +
     '<div class="jt-h">다음 조출 순번' + (next ? ' (' + md(next.d) + ' 다음부터)' : '') + '</div><ul class="jt-q">' + q.slice(0, 20).map((x, i) => '<li class="' + (x.c === ME ? 'me' : x.owe ? 'owe' : '') + '"><i>' + ((i + 1) + '번') + '</i><b>' + x.c + '</b></li>').join("") + '</ul>' +
     '<p class="cmp-info" style="margin-top:8px">201호부터 차례대로 돌아갑니다. 노란 칸은 지난번에 휴가·결근 등으로 빠진 차량이라 다음에 먼저 들어갑니다.</p>' +
     '<div class="jt-h">내 조출 기록 · 올해 ' + mine.length + '번</div><ul class="jt-l">' + (mine.concat(skipped).sort((a, b) => b.d.localeCompare(a.d)).map(e => '<li>' + md(e.d) + '<span>' + (e.skip.some(x => x.c === ME) ? (w => /빠짐$/.test(w) ? '빠짐 · 다음에 먼저' : w + '로 빠짐 · 다음에 먼저')(e.skip.find(x => x.c === ME).why) : '조출함') + '</span></li>').join("") || '<li>아직 조출한 날이 없습니다.</li>') + '</ul>';

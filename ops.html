@@ -776,6 +776,13 @@
       <h2>조출 명단 만들기 <small>회사 요청이 오면 전날 정함</small></h2>
       <div class="row"><span>조출 날짜</span><input enterkeyhint="done" type="date" id="jd" value=""></div>
       <div class="row"><span>필요 대수</span><div class="step"><button type="button" id="jn-">−</button><b><span id="jn">4</span><small>대</small></b><button type="button" id="jn+">+</button></div></div>
+      <p class="lab">매일 제외 차량 <span style="font-weight:600">· 집행부·관리위원 등 · 풀 때까지 조출 순번에서 계속 빠짐</span></p>
+      <div class="chips" id="j-fix"></div>
+      <button type="button" class="ghost sm" id="j-fixbtn" style="justify-self:start">매일 제외 차량 고르기</button>
+      <div id="j-fixpick" hidden>
+        <div class="grid60" id="j-fgrid"></div>
+        <p class="note" style="margin-top:6px">누르면 바로 저장됩니다. 매일 제외 차량은 순번에서 건너뛰고, 휴가처럼 '다음에 먼저'로 남지도 않습니다. 다시 누르면 풀려서 원래 자리부터 다시 돕니다.</p>
+      </div>
       <p class="lab">자동 제외 차량 <span style="font-weight:600">· 휴가, 결근, 집대기 등</span></p>
       <div class="chips" id="j-auto"></div>
       <p class="lab">조출 제외 차량 선택</p>
@@ -1266,19 +1273,20 @@ const offKind = w => w === "결근" ? "ab" : "off";
 // 지난 조출 기록 (10월 일보에 조출 없음)
 // 회사 엑셀 "조출" 표(11/3 받음): 201~219호는 순번이 지나갔지만 오래돼 날짜 기록 없음("—") · 9/22에 220~231호(223·228호는 그날 빠져 다음에 먼저) · 다음 차례 232호부터
 let EV = [];   // D.jo.ev
-const joSave = (label, okMsg) => window.OPS.api("adminKvSet", { kind: "jo", key: "ev", value: { ev: EV, off: JOFF }, label, okMsg });
-function plan(st, n, off, ex) {   // st = { ptr, owe:[{c,why}] }
-  const picked = [], skip = [], owe = [];
+let JFIX = [];   // D.jo.fix · 매일 제외 (집행부·관리위원 등) · 확정할 때 그날 목록을 기록(e.fx)에 같이 남겨 지난 순번이 바뀌지 않게
+const joSave = (label, okMsg) => window.OPS.api("adminKvSet", { kind: "jo", key: "ev", value: { ev: EV, off: JOFF, fix: JFIX }, label, okMsg });
+function plan(st, n, off, ex, fx) {   // st = { ptr, owe:[{c,why}] } · fx = 매일 제외 (조용히 건너뜀 · 다음에 먼저로 남지 않음)
+  const picked = [], skip = [], owe = []; fx = fx || [];
   const why = c => off[c] || (ex.includes(c) ? "관리자 제외" : "");
-  st.owe.forEach(o => { if (picked.length < n && !why(o.c)) picked.push({ c: o.c, owe: o.why }); else owe.push(why(o.c) ? { c: o.c, why: why(o.c) } : o); });
+  st.owe.forEach(o => { if (fx.includes(o.c)) owe.push(o); else if (picked.length < n && !why(o.c)) picked.push({ c: o.c, owe: o.why }); else owe.push(why(o.c) ? { c: o.c, why: why(o.c) } : o); });
   let p = st.ptr, guard = 0;
   while (picked.length < n && guard++ < CARS.length) { const c = CARS[p % CARS.length]; p++;
-    if (picked.some(x => x.c === c) || owe.some(x => x.c === c)) continue;
+    if (fx.includes(c) || picked.some(x => x.c === c) || owe.some(x => x.c === c)) continue;
     if (why(c)) { skip.push({ c, why: why(c) }); owe.push({ c, why: why(c) }); } else picked.push({ c }); }
   return { picked, skip, st: { ptr: CARS.length ? p % CARS.length : 0, owe } };
 }
 function replay(upto) { let st = { ptr: 0, owe: [] }; const out = [];
-  EV.filter(e => !upto || e.d < upto).forEach(e => { const r = plan(st, e.n, offFor(e.d), e.ex); out.push(Object.assign({}, e, r)); st = r.st; }); return { st, out }; }
+  EV.filter(e => !upto || e.d < upto).forEach(e => { const r = plan(st, e.n, offFor(e.d), e.ex, e.fx); out.push(Object.assign({}, e, r)); st = r.st; }); return { st, out }; }
 let JN = 4, JEX = [];
 function drawJo() {
   if (!CARS.length || !$("jd").value) return;
@@ -1287,8 +1295,10 @@ function drawJo() {
   const auto = Object.keys(off);
   $("j-auto").innerHTML = auto.length ? auto.map(c => '<span class="chip ' + offKind(off[c]) + '">' + c + '<small>' + off[c] + '</small></span>').join("") : '<span class="empty">없음</span>';
   $("j-ex").innerHTML = JEX.length ? JEX.map(c => '<span class="chip ex">' + c + '<small>관리자 제외</small></span>').join("") : '<span class="empty">없음</span>';
-  $("j-grid").innerHTML = CARS.map(c => '<button type="button" data-ex="' + c + '"' + (off[c] ? ' disabled' : '') + (JEX.includes(c) ? ' class="on"' : '') + '>' + c + '</button>').join("");
-  const r = plan(st, JN, off, JEX);
+  $("j-fix").innerHTML = JFIX.length ? JFIX.slice().sort((a, b) => a - b).map(c => '<span class="chip ex">' + c + '<small>매일 제외</small></span>').join("") : '<span class="empty">없음</span>';
+  $("j-fgrid").innerHTML = CARS.map(c => '<button type="button" data-fx="' + c + '"' + (JFIX.includes(c) ? ' class="on"' : '') + '>' + c + '</button>').join("");
+  $("j-grid").innerHTML = CARS.map(c => '<button type="button" data-ex="' + c + '"' + (off[c] || JFIX.includes(c) ? ' disabled' : '') + (JEX.includes(c) ? ' class="on"' : '') + '>' + c + '</button>').join("");
+  const r = plan(st, JN, off, JEX, JFIX);
   $("j-pick").innerHTML = r.picked.map((x, i) => '<li><i>' + (i + 1) + '번</i><b>' + x.c + '</b>' + (x.owe ? '<small>지난번 ' + x.owe + (((x.owe.charCodeAt(x.owe.length - 1) - 44032) % 28) ? '으로' : '로') + ' 제외됨</small>' : '') + '</li>').join("");
   const sk = r.skip.concat(r.st.owe.filter(o => !r.skip.some(s => s.c === o.c)));
   $("j-skipwrap").hidden = !sk.length;
@@ -1297,8 +1307,8 @@ function drawJo() {
   { const u = EV.filter(e => e.unsent).slice(-1)[0], o = u && replay().out.find(e => e.d === u.d); $("j-sendw").hidden = !u; if (u && o) $("j-sendt").textContent = md(u.d) + " 조출 명단 " + o.picked.map(x => x.c).join(" · ") + " · 알림 아직 안 보냄"; }
   $("j-undo").disabled = !EV.length;
   // 다음 순번 (지금 확정된 기록 기준)
-  const q = st.owe.map(o => ({ c: o.c, owe: o.why })); for (let i = 0; q.length < Math.min(15, CARS.length) && i < CARS.length; i++) { const c = CARS[(st.ptr + i) % CARS.length]; if (!q.some(x => x.c === c)) q.push({ c }); }
-  $("j-qsub").textContent = "다음 시작 " + CARS[st.ptr] + "호";
+  const q = st.owe.filter(o => !JFIX.includes(o.c)).map(o => ({ c: o.c, owe: o.why })); for (let i = 0; q.length < Math.min(15, CARS.length) && i < CARS.length; i++) { const c = CARS[(st.ptr + i) % CARS.length]; if (!JFIX.includes(c) && !q.some(x => x.c === c)) q.push({ c }); }
+  $("j-qsub").textContent = "다음 시작 " + (q.length ? q.find(x => !x.owe) ? q.find(x => !x.owe).c : q[0].c : CARS[st.ptr]) + "호" + (JFIX.length ? " · 매일 제외 " + JFIX.length + "대 빠짐" : "");
   $("j-q").innerHTML = q.map((x, i) => '<li' + (x.owe ? ' class="owe"' : '') + '><i>' + (x.owe ? x.owe + ' 제외' : (i + 1) + '번') + '</i><b>' + x.c + '</b></li>').join("");
   // 기록
   $("j-hsub").textContent = "올해 " + out.length + "번 · " + out.reduce((a, e) => a + e.picked.length, 0) + "대";
@@ -1311,10 +1321,16 @@ $("jn-").onclick = () => { JN = Math.max(1, JN - 1); drawJo(); };
 $("jn+").onclick = () => { JN = Math.min(30, JN + 1); drawJo(); };
 $("jd").onchange = () => { JEX = []; drawJo(); };
 $("j-exbtn").onclick = () => { $("j-expick").hidden = !$("j-expick").hidden; $("j-exbtn").textContent = $("j-expick").hidden ? "제외 차량 고르기" : "고르기 닫기"; };
+$("j-fixbtn").onclick = () => { $("j-fixpick").hidden = !$("j-fixpick").hidden; $("j-fixbtn").textContent = $("j-fixpick").hidden ? "매일 제외 차량 고르기" : "고르기 닫기"; };
+let JFX_BUSY = false;
+$("j-fgrid").onclick = async e => { const b = e.target.closest("[data-fx]"); if (!b || JFX_BUSY) return; const c = b.dataset.fx, on = JFIX.includes(c), F0 = JFIX.slice();
+  JFIX = on ? JFIX.filter(x => x !== c) : JFIX.concat(c).sort((a, b) => a - b); JEX = JEX.filter(x => x !== c); drawJo(); JFX_BUSY = true;
+  const res = await joSave("조출 매일 제외 " + (on ? "풀림 " : "지정 ") + c + "호", c + "호 조출 매일 제외 " + (on ? "풀림" : "지정")); JFX_BUSY = false;
+  if (!res.ok) { JFIX = F0; drawJo(); return toast(res.msg || "저장하지 못했습니다."); } toast(res.msg || (c + "호 저장")); };
 $("j-grid").onclick = e => { const b = e.target.closest("[data-ex]"); if (!b || b.disabled) return; const c = b.dataset.ex; JEX = JEX.includes(c) ? JEX.filter(x => x !== c) : JEX.concat(c); drawJo(); };
 $("j-ok").onclick = async () => { const d = $("jd").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast("조출 날짜를 골라 주세요."); if (EV.some(e => e.d === d)) return toast(md(d) + "은 이미 확정했습니다. 되돌린 뒤 다시 정하세요.");
   const EV0 = EV.slice(), OFF0 = Object.assign({}, JOFF);
-  EV.push({ d, n: JN, ex: JEX.slice(), unsent: 1 }); EV.sort((a, b) => a.d.localeCompare(b.d)); JOFF[d] = offFor(d); const r = replay().out.find(e => e.d === d);
+  EV.push({ d, n: JN, ex: JEX.slice(), fx: JFIX.slice(), unsent: 1 }); EV.sort((a, b) => a.d.localeCompare(b.d)); JOFF[d] = offFor(d); const r = replay().out.find(e => e.d === d);
   const res = await window.OPS.busy($("j-ok"), () => joSave("조출 명단 확정 " + md(d), md(d) + " 조출 확정 · " + r.picked.map(x => x.c).join(", ")));
   if (!res.ok) { EV = EV0; JOFF = OFF0; drawJo(); return toast(res.msg || "저장하지 못했습니다."); }
   JEX = []; $("j-expick").hidden = true; $("j-exbtn").textContent = "제외 차량 고르기";
@@ -1377,7 +1393,7 @@ document.addEventListener("click", e => { const t = e.target;
       if (!res.ok) return toast(res.msg || "넣지 못했습니다."); TUN[c] = L.slice().sort(); drawTun(); toast(res.msg); })(); return; }
 });
 // 부모가 준 자료로 바꿈 (boot · data)
-window.jtSet = function (D) { CARS = window.OPS.cars(); EV = ((D.jo || {}).ev || []).slice(); JOFF = Object.assign({}, (D.jo || {}).off || {}); TUN = {}; Object.keys(D.tun || {}).forEach(c => { TUN[c] = (D.tun[c] || []).slice().sort(); }); TSITES2 = ((D.rates || {}).tunnel || []).slice();
+window.jtSet = function (D) { CARS = window.OPS.cars(); EV = ((D.jo || {}).ev || []).slice(); JOFF = Object.assign({}, (D.jo || {}).off || {}); JFIX = ((D.jo || {}).fix || []).map(String); TUN = {}; Object.keys(D.tun || {}).forEach(c => { TUN[c] = (D.tun[c] || []).slice().sort(); }); TSITES2 = ((D.rates || {}).tunnel || []).slice();
   if (!$("jd").value) { let x = D.today; do { const t = new Date(x + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + 1); x = t.toISOString().slice(0, 10); } while ([0, 6].includes(wd(x))); $("jd").value = x; } };
 window.jtDraw = function (k) { if (k === "jo") drawJo(); else drawTun(); };
 
